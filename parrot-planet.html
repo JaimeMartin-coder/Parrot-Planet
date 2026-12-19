@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parrot Planet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Shantell+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6e5; --ink:#3b2418; --soft:#7b5b49; --card:#ffffff; --line:#f1d9b0;
+  --orange:#ff8a3d; --orangeD:#d4621a; --sun:#ffc233; --sunD:#d99a00;
+  --leaf:#2f8a62; --leafD:#226a4a; --sky:#8fd0f5; --bad:#d64545; --good:#2f9e6a;
+  --violet:#7a5cff; --night:#1d2147; --cream:#fffaf0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:'Atkinson Hyperlegible Next',Verdana,serif; font-size:17px; line-height:1.5; color:var(--ink);
+  background:linear-gradient(#bfe7ff 0,#ffeccc 300px,#fff6e5 560px) no-repeat,#fff6e5; background-color:#fff6e5;
+  min-height:100vh; padding-bottom:88px;
+}
+h1,h2,h3,.btn,.pill,.nav button,.chip,.act b{font-family:'Shantell Sans','Atkinson Hyperlegible Next',Verdana,serif}
+h1,h2,h3{margin:.2em 0 .3em;line-height:1.2;font-weight:700}
+h1{font-size:30px} h2{font-size:25px} h3{font-size:19px}
+p{margin:.45em 0}
+a{color:var(--leafD)}
+.hint{color:var(--soft);font-size:15px}
+.center{text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.c{justify-content:center}
+.sp{height:8px}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:780px;margin:0 auto;padding:10px 14px}
+.brand{font-family:'Shantell Sans',Verdana,serif;font-weight:700;font-size:19px}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.btnlike{cursor:pointer}
+main{max-width:780px;margin:0 auto;padding:0 14px}
+.view{display:none}
+.view.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 3px 0 var(--line)}
+.card.tint{background:var(--cream)}
+.note{background:#eaf7ef;border-left:6px solid var(--leaf);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:16px}
+.note.warn{background:#fdeceb;border-left-color:var(--bad)}
+.note.sun{background:#fff4d1;border-left-color:var(--sunD)}
+.note.vio{background:#efeaff;border-left-color:var(--violet)}
+
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:46px;background:var(--sun);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 3px 0 var(--sunD)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sunD)}
+.btn.alt{background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.good{background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leafD)}
+.btn.bad{background:var(--bad);color:#fff;box-shadow:0 3px 0 #a52f2f}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg .btn[aria-pressed="true"]{background:var(--sun);border:2px solid var(--sunD);box-shadow:0 3px 0 var(--sunD)}
+.seg .btn.alt[aria-pressed="false"]{background:#fff}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fffaf0f2;border-top:2px solid var(--line);backdrop-filter:blur(6px)}
+.nav-in{max-width:780px;margin:0 auto;display:flex}
+.nav button{flex:1;background:none;border:0;padding:6px 0 8px;min-height:62px;cursor:pointer;font-size:12px;font-weight:700;color:var(--soft)}
+.nav button span{display:block;font-size:24px;line-height:1.2}
+.nav button[aria-current="true"]{color:var(--ink);background:#ffe9b8}
+
+/* adopt */
+.hero{text-align:center;padding:6px 0}
+.pickrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick{background:#fff;border:3px solid var(--line);border-radius:18px;padding:4px 2px 6px;cursor:pointer;text-align:center;font-size:14px;font-weight:700}
+.pick[aria-pressed="true"]{border-color:var(--orange);background:#fff1de}
+.pick .bicon{display:block;width:72px;margin:0 auto}
+input[type=text],input[type=number]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px;max-width:100%}
+.big-bird{width:min(60%,230px);margin:0 auto;display:block}
+
+/* bird svg */
+svg.bird{display:block;width:100%;height:auto;overflow:visible}
+.bicon svg{width:100%;height:auto}
+.bird .breathe{animation:breathe 3.2s ease-in-out infinite;transform-origin:98px 190px}
+.bird .head2.bob{animation:bob .45s ease-in-out infinite;transform-origin:118px 100px}
+.bird .tail.wag{animation:wag .5s ease-in-out infinite alternate}
+.bird .blink{animation:blink 5s infinite;transform-origin:131px 76px}
+@keyframes breathe{50%{transform:scale(1.015,1.02)}}
+@keyframes bob{50%{transform:translateY(5px) rotate(4deg)}}
+@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+
+/* nest */
+.clockrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.scene{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#d9f0ff,#ffeccc);border:2px solid var(--line);min-height:400px;display:flex;align-items:flex-end;justify-content:center}
+.cage{position:absolute;inset:12px 16px 22px;border:5px solid #6f5646;border-radius:24px 24px 8px 8px;background:repeating-linear-gradient(90deg,rgba(90,65,50,.4) 0 3px,transparent 3px 24px),rgba(255,255,255,.35)}
+.tray{position:absolute;left:12px;right:12px;bottom:12px;height:12px;background:#6f5646;border-radius:4px}
+.birdwrap{position:relative;width:min(58%,240px);margin-bottom:24px;z-index:2}
+.toys{position:absolute;inset:60px 30px 40px;z-index:1;font-size:30px;pointer-events:none}
+.toys span{position:absolute}
+.bubble{position:absolute;top:10px;left:10px;right:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:7px 12px;font-size:15px;line-height:1.35;z-index:3;min-height:44px}
+.cover{position:absolute;inset:0;background:rgba(20,22,60,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;z-index:5;text-align:center}
+.say{background:#efeaff;border:2px solid #d5c9ff;border-radius:14px;padding:6px 12px;margin-top:8px;font-size:16px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0}
+.bw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.bw .bar{flex:1}
+.bar{height:14px;background:#f3e3c4;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.bar.big{height:18px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.act{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 4px;cursor:pointer;text-align:center;box-shadow:0 3px 0 var(--line);min-height:92px}
+.act .ae{font-size:28px;display:block}
+.act b{font-size:14px;display:block;line-height:1.15}
+.act small{display:block;color:var(--soft);font-size:12px;line-height:1.2;margin-top:2px}
+.act.locked{background:#f6efe3;opacity:.75}
+.act[disabled]{opacity:.4}
+.quest{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.quest:last-child{border:0}
+.log{font-size:15px;color:var(--soft);margin:0;padding-left:18px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(40,24,14,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{position:relative;background:var(--cream);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 26px}
+@media (min-width:720px){.modal{align-items:center}.sheet{border-radius:24px}}
+.x{position:absolute;right:10px;top:10px;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;cursor:pointer;z-index:2}
+#toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-250%);visibility:hidden;z-index:200;background:var(--sun);color:var(--ink);border-radius:18px;padding:10px 18px;max-width:92vw;text-align:center;font-weight:700;transition:transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s .4s;box-shadow:0 8px 24px #0004}
+#toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s}
+
+/* food, shop, lists */
+.foods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.food{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:56px}
+.food .fe{font-size:28px}
+.food b{font-size:15px;line-height:1.15}
+.food.ok{border-color:var(--good);background:#eaf7ef}
+.food.no{border-color:var(--bad);background:#fdeceb}
+.shop{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.shop .se{font-size:30px}
+.shop .grow{flex:1}
+.prog{display:flex;gap:4px}
+.prog i{width:18px;height:10px;border-radius:5px;background:#f3e3c4}
+.prog i.on{background:var(--good)}
+
+/* games */
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.gcard .ge{font-size:38px;display:block}
+.gcard b{font-family:'Shantell Sans',Verdana,serif}
+.gcard small{display:block;color:var(--soft);font-size:14px;line-height:1.3;margin:3px 0}
+.gwrap{position:relative;border-radius:20px;overflow:hidden;border:2px solid var(--line);background:#222;touch-action:none}
+.gwrap canvas{width:100%;display:block;touch-action:none}
+.govl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(40,24,70,.62);color:#fff;text-align:center;padding:14px}
+.govl h2{color:#ffd166}
+.govl[hidden]{display:none}
+.govl .btn{margin:4px}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:12px auto}
+.pad{aspect-ratio:1.15;border-radius:22px;border:0;font-family:'Shantell Sans',Verdana,serif;font-weight:700;font-size:24px;color:#2b1a10;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .08s,filter .08s}
+.pad.lit{filter:brightness(1.3) saturate(1.3);transform:scale(.94) translateY(3px);box-shadow:0 0 26px 4px #fff9}
+.dotsq{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.dotsq i{width:20px;height:20px;border-radius:50%;background:#e8d8b8;border:2px solid #fff;display:inline-block}
+.stagebird{width:150px;margin:0 auto}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 14px;margin:8px 0;cursor:pointer;min-height:48px;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.opt.right{background:#dff4e8;border-color:var(--good)}
+.opt.wrong{background:#fde1df;border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.qbar{height:10px;background:#f3e3c4;border-radius:99px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--leaf);transition:width .4s}
+
+.room{border-radius:20px;border:2px solid var(--line);padding:8px 6px;background:var(--wall,#f6e7d1)}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding-bottom:8px;border-bottom:9px solid rgba(80,50,30,.22);margin-bottom:8px}
+.shelf:last-child{margin-bottom:0}
+.hz{background:rgba(255,255,255,.65);border:3px solid transparent;border-radius:14px;min-height:84px;font-size:32px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:3px 1px;text-align:center}
+.hz small{font-size:12px;line-height:1.1;font-weight:700;margin-top:3px;display:block}
+.hz.found{border-color:var(--good);background:#dff4e8}
+.hz.safe{border-color:var(--bad);background:#fde1df}
+.hz.done{border-color:var(--soft);background:#fff6}
+.hz[disabled]{cursor:default}
+
+/* lab */
+.punn{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:stretch;margin:10px 0}
+.pc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px;text-align:center;font-size:13px;line-height:1.2;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px}
+.pc .bicon{width:54px}
+.ph{background:#efeaff;border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:14px}
+.al{display:inline-block;min-width:26px;padding:0 6px;border-radius:8px;font-weight:700;background:#fff;border:2px solid #d5c9ff;margin:0 1px}
+.al.m{background:var(--violet);border-color:var(--violet);color:#fff}
+.pbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}
+.pbar .bar{flex:1;height:20px}
+.pbar b{min-width:44px;text-align:right}
+.clutch{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.egg{width:82px;text-align:center;font-size:12px;font-weight:700;line-height:1.15}
+.egg .bicon{width:62px;margin:0 auto}
+.sel{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;max-width:100%}
+
+/* guide */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.scard{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.scard .se{font-size:38px}
+.scard.locked{background:#f6efe3}
+.scard.locked .se{filter:grayscale(1) brightness(.5) contrast(1.4)}
+.scard b{font-family:'Shantell Sans',Verdana,serif;font-size:15px;display:block;line-height:1.2}
+.facts{margin:6px 0 0;padding-left:20px}
+.facts li{margin:4px 0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:8px;text-align:center;font-size:14px;line-height:1.25;opacity:.6}
+.badge.on{opacity:1;border:2px solid var(--sunD);background:#fff4d1}
+.badge .ic{font-size:30px;display:block;filter:grayscale(1)}
+.badge.on .ic{filter:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:600px){body{font-size:18px}.nav button{font-size:14px}}
+
+/* ===== Parrot Planet additions ===== */
+body{background:linear-gradient(#bfe7ff 0,#e6f6e8 320px,#fff6e5 600px) no-repeat,#fff6e5;background-color:#fff6e5}
+.pbird{display:block;width:100%;height:auto;overflow:visible}
+.tile{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.tile svg{width:92%;height:auto}
+.sil svg,.sil .pbird{filter:brightness(0) contrast(1.2);opacity:.82}
+.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;color:#fff;font-family:'Shantell Sans',Verdana,serif;white-space:nowrap}
+.st.LC{background:#2f9e6a}.st.NT{background:#7aa62b}.st.VU{background:#d99a00;color:#2b1a10}.st.EN{background:#e0732a}.st.CR{background:#d64545}.st.EW{background:#7a5cff}.st.EX{background:#444}
+.worldmap{width:100%;height:auto;display:block;border-radius:22px;background:linear-gradient(#a8dcf7,#d6f1ff);border:2px solid var(--line)}
+.worldmap .reg{cursor:pointer;transition:filter .15s,transform .15s;transform-box:fill-box;transform-origin:center}
+.worldmap .reg:hover{filter:brightness(1.1)}
+.worldmap .reg.lock{cursor:pointer}
+.worldmap text{font-family:'Shantell Sans',Verdana,serif;font-weight:700;pointer-events:none}
+.regcards{display:grid;grid-template-columns:1fr;gap:10px}
+.rcard{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;cursor:pointer;text-align:left;box-shadow:0 3px 0 var(--line);width:100%}
+.rcard .re{font-size:38px}
+.rcard.lock{background:#f3ecdd;opacity:.8}
+.rcard .grow{flex:1}
+.rcard b{font-family:'Shantell Sans',Verdana,serif;font-size:18px}
+.stars{letter-spacing:2px;color:#d99a00;font-size:17px}
+.stars .off{color:#e2d3b3}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.spc{background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 6px 8px;text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--line);position:relative}
+.spc b{font-family:'Shantell Sans',Verdana,serif;font-size:14px;display:block;line-height:1.15}
+.spc .hint{font-size:13px;display:block}
+.spc.locked{background:#f6efe3}
+.spc.gold{border-color:var(--sunD);background:#fff8dc}
+.spc .badge2{position:absolute;top:6px;right:8px;font-size:18px}
+.scene2{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);min-height:250px;display:flex;align-items:flex-end;justify-content:center}
+.scene2 .deco{position:absolute;font-size:34px;opacity:.9;pointer-events:none}
+.scene2 .sbird{width:min(54%,240px);position:relative;z-index:2;margin-bottom:6px}
+.scene2 .cap{position:absolute;top:8px;left:8px;background:#ffffffd9;border-radius:12px;padding:3px 10px;font-size:14px;font-weight:700;z-index:3}
+.clue{background:#fffdf4;border:2px dashed #e3c98a;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:16px}
+.clue b{font-family:'Shantell Sans',Verdana,serif}
+.clue.new{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts2 .opt{margin:0;text-align:center;padding:9px 8px;font-size:16px;line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:56px}
+.statrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 10px;font-size:14px;line-height:1.25}
+.stat b{display:block;font-family:'Shantell Sans',Verdana,serif;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stamp{width:100%;aspect-ratio:1/1;border-radius:50%;border:4px dashed #cdb98e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#b9a77d;font-size:12px;font-weight:700;line-height:1.1;padding:6px}
+.stamp .se{font-size:34px;filter:grayscale(1);opacity:.5}
+.stamp.on{border-color:#b94a2a;color:#b94a2a;background:#fff4ea;transform:rotate(-6deg)}
+.stamp.on .se{filter:none;opacity:1}
+.stamp.gold{border-color:var(--sunD);color:#8b6200;background:#fff4c8}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.mm{position:relative}
+.mmq{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:8px 12px;margin:10px 0}
+.mmq .tile{width:92px;flex:none}
+.timer{height:12px;background:#f3e3c4;border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--orange);width:100%}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{aspect-ratio:3/4;border-radius:14px;border:3px solid var(--line);background:linear-gradient(135deg,#ffd77a,#ff9a5a);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:30px;padding:2px;text-align:center;font-weight:700;overflow:hidden;box-shadow:0 3px 0 var(--sunD);font-family:'Shantell Sans',Verdana,serif}
+.mc .tile{aspect-ratio:auto}
+.mc.up{background:#fff;font-size:13px;line-height:1.15;box-shadow:0 3px 0 var(--line);flex-direction:column;gap:2px}
+.mc.ok{background:#dff4e8;border-color:var(--good)}
+.mc.no{background:#fde1df;border-color:var(--bad)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vsc{background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px;text-align:center;cursor:pointer;min-height:200px;box-shadow:0 3px 0 var(--line)}
+.vsc b{font-family:'Shantell Sans',Verdana,serif;font-size:16px}
+.vsc .big{font-size:26px;font-weight:700;font-family:'Shantell Sans',Verdana,serif;color:var(--orangeD)}
+.hot{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid #fff;background:var(--orange);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 0 0 4px #ff8a3d55;animation:pulse 1.8s infinite;font-size:16px;z-index:5;padding:0}
+.hot.seen{background:var(--leaf);animation:none;box-shadow:none}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ff8a3d11}}
+.anat{position:relative;background:linear-gradient(#d9f0ff,#ffeccc);border-radius:22px;border:2px solid var(--line);padding:8px 0}
+.anat .pbird{width:86%;margin:0 auto}
+.dsg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.dsg .chip{background:#efeaff;border-color:#d5c9ff}
+.rescue .opt{display:flex;gap:8px;align-items:center}
+.alloc{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.alloc .nm{font-size:15px;line-height:1.2}
+.alloc .nm small{display:block;color:var(--soft);font-size:13px}
+.alloc button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;cursor:pointer}
+.alloc button[disabled]{opacity:.35}
+.alloc .v{min-width:24px;text-align:center;font-weight:700}
+.sizeline{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:8px 0;min-height:180px}
+.sizeline .sl{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;font-weight:700;width:62px;text-align:center;line-height:1.1}
+.sizeline .sl i{display:block;width:30px;border-radius:8px 8px 4px 4px;background:linear-gradient(#ffb36b,#ff8a3d);margin-bottom:3px}
+.chartline{height:200px}
+.btn.wide{width:100%}
+
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand">🌍 Parrot Planet</div>
+  <div class="hud">
+    <span class="pill" id="hudF" title="Feathers (your coins)">🪶 0</span>
+    <button class="pill btnlike" id="hudR" data-a="go" data-v="me" aria-label="Your rank">🥚 Egg</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="view" id="v-start" aria-label="Welcome"></section>
+  <section class="view" id="v-map" aria-label="Expedition map"></section>
+  <section class="view" id="v-games" aria-label="Games"></section>
+  <section class="view" id="v-lab" aria-label="Parrot science lab"></section>
+  <section class="view" id="v-guide" aria-label="Field guide"></section>
+  <section class="view" id="v-quiz" aria-label="Quizzes"></section>
+  <section class="view" id="v-me" aria-label="Your progress"></section>
+</main>
+
+<nav class="nav" id="nav" aria-label="Main" hidden>
+  <div class="nav-in">
+    <button data-a="go" data-v="map"><span>🗺️</span>Expedition</button>
+    <button data-a="go" data-v="games"><span>🎮</span>Games</button>
+    <button data-a="go" data-v="lab"><span>🔬</span>Lab</button>
+    <button data-a="go" data-v="guide"><span>📖</span>Guide</button>
+    <button data-a="go" data-v="quiz"><span>🧠</span>Quiz</button>
+    <button data-a="go" data-v="me"><span>🏅</span>Me</button>
+  </div>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Details">
+    <button class="x" data-a="closeModal" aria-label="Close">✕</button>
+    <div id="sheet"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= CORE ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const SAVE='parrotPlanet_v1';
+let S=store.get(SAVE,null);
+function save(){if(S)store.set(SAVE,S)}
+const UI={};
+let cur='start';
+
+function newState(name){return{
+  name, feathers:25, xp:0,
+  found:{},      /* id -> {s:1..3 stars from spotting, x:expert} */
+  reg:{},        /* region id -> 1 stamp, 2 gold */
+  journal:{}, ach:{}, muted:false,
+  hi:{flight:0,mapmaster:0,match:0,showdown:0,design:0,rescue:0,quiz:0,myth:0},
+  cnt:{spots:0,perfect:0,flightBest:0,rescueWins:0,designDone:{},rescued:{},anat:{},quizPro:0,mythBest:0,matchWins:0,mmBest:0,compare:0}
+}}
+function fixState(){
+  if(!S)return;
+  const d=newState(S.name);
+  S.hi=Object.assign(d.hi,S.hi);S.cnt=Object.assign(d.cnt,S.cnt);
+  ['found','reg','journal','ach'].forEach(k=>{S[k]=S[k]||{}});
+  ['designDone','rescued','anat'].forEach(k=>{S.cnt[k]=S.cnt[k]||{}});
+}
+const RANKS=[{x:0,n:'Backyard Birder',e:'🥚'},{x:60,n:'Field Scout',e:'🔭'},{x:170,n:'Parrot Ranger',e:'🧭'},{x:340,n:'Trail Leader',e:'🥾'},{x:600,n:'Expedition Leader',e:'🗺️'},{x:950,n:'Parrot Professor',e:'🎓'}];
+function rankIdx(){let i=0;while(i+1<RANKS.length&&S.xp>=RANKS[i+1].x)i++;return i}
+function gain(f,x){
+  if(!S)return;
+  if(f)S.feathers=Math.max(0,S.feathers+f);
+  if(x){const r0=rankIdx();S.xp+=x;const r1=rankIdx();if(r1>r0)setTimeout(()=>toast(`${RANKS[r1].e} Rank up! You are now a ${RANKS[r1].n}!`,3800),500)}
+  updateHud();
+}
+function updateHud(){
+  if(!S)return;
+  $('#hudF').textContent='🪶 '+S.feathers;
+  const r=RANKS[rankIdx()];$('#hudR').textContent=r.e+' '+r.n;
+}
+function learn(id,text){
+  if(!S||S.journal[id])return;
+  S.journal[id]=text;toast('📖 New field note saved!',2200);
+}
+
+/* toast + modal */
+const toastQ=[];let toastBusy=false;
+function toast(msg,ms=2800){toastQ.push({msg,ms});if(!toastBusy)nextToast()}
+function nextToast(){
+  const t=toastQ.shift(),el=$('#toast');
+  if(!t){toastBusy=false;el.classList.remove('show');return}
+  toastBusy=true;el.textContent=t.msg;el.classList.add('show');
+  setTimeout(()=>{el.classList.remove('show');setTimeout(nextToast,300)},t.ms);
+}
+let modalCb=null;
+function openModal(html,onClose){
+  const m=$('#modal');$('#sheet').innerHTML=html;m.hidden=false;modalCb=onClose||null;
+  $('.sheet',m).scrollTop=0;document.body.style.overflow='hidden';
+}
+function closeModal(){
+  const m=$('#modal');if(m.hidden)return;
+  m.hidden=true;document.body.style.overflow='';
+  const cb=modalCb;modalCb=null;if(cb)cb();
+}
+UI.closeModal=closeModal;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  const fn=UI[el.dataset.a];if(fn)fn(el,el.dataset.v);
+});
+
+/* sound */
+let AC=null;
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+  return AC;
+}
+function tone(freq,dur=.28,vol=.09,chirp=true,delay=0){
+  if(S&&S.muted)return;
+  const a=audio();if(!a)return;
+  try{
+    const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(freq*(chirp?.94:1),t);
+    if(chirp)o.frequency.exponentialRampToValueAtTime(freq*1.03,t+Math.min(.12,dur*.4));
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
+}
+const sfx={
+  good(){tone(880,.12,.07,false);tone(1318,.2,.07,false,.1)},
+  bad(){tone(200,.25,.08,false)},
+  coin(){tone(1568,.08,.05,false)},
+  win(){[523,659,784,1046].forEach((f,i)=>tone(f*2,.18,.06,false,i*.11))}
+};
+
+/* router */
+const VIEWS=['start','map','games','lab','guide','quiz','me'];
+const RENDER={};
+function go(v){
+  if(!S&&v!=='start')v='start';
+  if(cur==='games'&&v!=='games'&&RENDER.leaveGames)RENDER.leaveGames();
+  cur=v;
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('active',x===v));
+  $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'true':'false'));
+  $('#nav').hidden=(v==='start');
+  if(RENDER[v])RENDER[v]();
+  window.scrollTo({top:0});
+}
+UI.go=(el,v)=>go(v);
+function refresh(){if(RENDER[cur])RENDER[cur]()}
+function afterChange(){
+  if(!S)return;
+  checkAch();save();updateHud();
+}
+
+/* ================= PARROT ART (generated SVG) ================= */
+function hex2rgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function mix(a,b,t){const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+let uid=0;
+const WING='M62,106 C44,150 56,192 92,208 C118,190 128,148 116,112 C102,98 78,98 62,106Z';
+const CREST_A={up:[12,6,0,-6,-12],fan:[34,17,0,-17,-34],back:[40,32,24,16,8],tuft:[18,10,2,-6,-14]};
+const CREST_L={up:[50,56,58,54,48],fan:[46,56,60,56,46],back:[44,48,50,48,44],tuft:[26,30,32,30,26]};
+function crestSVG(kind,cols,edge,mul){
+  const A=CREST_A[kind]||CREST_A.up,L=CREST_L[kind]||CREST_L.up,bases=[[98,58],[107,52],[116,49],[125,49],[133,53]];
+  const list=Array.isArray(cols)?cols:[cols];
+  let out='';
+  for(let i=0;i<5;i++){
+    const bx=bases[i][0],by=bases[i][1],a=A[i]*Math.PI/180,l=L[i]*(mul||1);
+    const dx=-Math.sin(a),dy=-Math.cos(a),px=-dy,py=dx;
+    const tx=bx+dx*l+px*l*.12,ty=by+dy*l+py*l*.12,mx=bx+dx*l*.5,my=by+dy*l*.5,w=7.5;
+    out+=`<path d="M${(bx-4).toFixed(1)},${by+3} Q${(mx+px*w).toFixed(1)},${(my+py*w).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)} Q${(mx-px*w).toFixed(1)},${(my-py*w).toFixed(1)} ${(bx+4).toFixed(1)},${by+3}Z" fill="${list[i%list.length]}" stroke="${edge}" stroke-opacity=".35" stroke-width="1"/>`;
+  }
+  return out;
+}
+/* sp = species.art spec; o = {alt, perch, cls, label} */
+function parrotSVG(sp,o={}){
+  const D={body:'#4caf50',tailLen:1,beak:'#555',bk:1,bky:1,eye:'#17171d',sc:1,foot:'#777',crestKind:'up',crestMul:1,perch:'#8a5b36'};
+  const a=Object.assign({},D,sp,(o.alt&&sp.alt)?sp.alt:{});
+  const id='p'+(++uid),shade=mix(a.body,'#000000',.22),light=mix(a.body,'#ffffff',.22);
+  const head=a.head||a.body,wingC=a.wing||mix(a.body,'#000000',.15),tailC=a.tail||mix(a.body,'#000000',.25);
+  const t=a.tailLen,tx=80-24*t,ty=180+58*t,tw=Math.min(15,7+t*4);
+  let tailTip='';
+  if(a.tailTip)tailTip=`<path d="M${(tx-tw*.9).toFixed(1)},${(ty-14*t).toFixed(1)} L${tx-4},${ty+3} L${tx+tw},${ty-2} L${(tx+tw*1.1).toFixed(1)},${(ty-16*t).toFixed(1)}Z" fill="${a.tailTip}"/>`;
+  const tail=`<g style="transform-origin:92px 186px"><path d="M82,176 L${(tx-tw*.7).toFixed(1)},${ty.toFixed(1)} L${(tx+tw*.8).toFixed(1)},${(ty+5).toFixed(1)} L108,190Z" fill="${tailC}"/><path d="M95,188 L${tx+2},${ty-2}" stroke="#0003" stroke-width="1.5"/>${tailTip}</g>`;
+  const eyeX=131,eyeY=76;
+  let eye='';
+  if(a.ring)eye+=`<circle cx="${eyeX}" cy="${eyeY}" r="9.5" fill="${a.ring}"/>`;
+  if(a.iris)eye+=`<circle cx="${eyeX}" cy="${eyeY}" r="6.8" fill="${a.iris}"/><circle cx="${eyeX}" cy="${eyeY}" r="3.9" fill="${a.eye}"/>`;
+  else eye+=`<circle cx="${eyeX}" cy="${eyeY}" r="5.6" fill="${a.eye}"/>`;
+  eye+=`<circle cx="${eyeX+1.8}" cy="${eyeY-2}" r="1.8" fill="#fff"/>`;
+  // beak (scaled about 141,80)
+  const bx=a.bk,by=a.bk*a.bky,bt=`translate(141 80) scale(${bx} ${by}) translate(-141 -80)`;
+  const upper=a.beakTop||a.beak,lower=a.beak2||mix(a.beak,'#000000',.12);
+  const beak=`<g transform="${bt}"><path d="M142,88 C152,86 158,90 157,97 C153,102 146,100 143,95 Z" fill="${lower}"/><path d="M140,66 C157,62 169,76 165,92 C164,98 160,99 158,96 C157,88 151,84 141,86 Z" fill="${upper}"/><path d="M146,84 q6,2 11,5" stroke="#0004" fill="none" stroke-width="1.2"/></g>`;
+  // overlays inside body
+  let ov='';
+  if(a.belly)ov+=`<ellipse cx="116" cy="166" rx="30" ry="36" fill="${a.belly}"/>`;
+  if(a.breast)ov+=`<ellipse cx="124" cy="120" rx="25" ry="30" fill="${a.breast}"/>`;
+  if(a.rump)ov+=`<ellipse cx="72" cy="196" rx="30" ry="18" fill="${a.rump}"/>`;
+  if(a.vent)ov+=`<ellipse cx="96" cy="200" rx="26" ry="10" fill="${a.vent}"/>`;
+  if(a.vest)ov+=`<path d="M104,104 L134,104 L120,150 Z" fill="${a.vest}"/>`;
+  if(a.bars){for(let r=0;r<6;r++)for(let c=0;c<4;c++){const x=104+c*9+(r%2)*4,y=108+r*8;ov+=`<path d="M${x},${y} q3,5 6,0" stroke="${a.bars}" stroke-width="1.8" fill="none" opacity=".75"/>`}}
+  let mottle='';
+  if(a.mottle){for(let i=0;i<46;i++){const x=56+((i*37)%88),y=96+((i*53)%112),r=2.2+(i%3);mottle+=`<ellipse cx="${x}" cy="${y}" rx="${r+1}" ry="${r}" fill="${a.mottle}" opacity=".55" transform="rotate(${i*23} ${x} ${y})"/>`}}
+  // wing pieces
+  let wing=`<path d="${WING}" fill="${wingC}"/><g clip-path="url(#${id}w)">`;
+  if(a.tip)wing+=`<path d="M40,150 L130,150 L130,230 L40,230Z" fill="${a.tip}"/><path d="M40,150 q38,-10 90,0" stroke="${a.tip}" stroke-width="1" fill="none"/>`;
+  if(a.band)wing+=`<path d="M40,126 L130,126 L130,160 L40,160Z" fill="${a.band}"/>`;
+  if(a.shoulder)wing+=`<ellipse cx="94" cy="112" rx="20" ry="11" fill="${a.shoulder}"/>`;
+  if(a.wbar)wing+=`<path d="M96,107 C112,114 123,132 119,158 C110,138 100,126 88,117Z" fill="${a.wbar}"/>`;
+  if(a.scallop){for(let r=0;r<8;r++)for(let c=0;c<6;c++){const x=56+c*12+(r%2)*6,y=104+r*13;wing+=`<path d="M${x},${y} q5,8 10,0" stroke="${a.scallop}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}}
+  wing+=`<path d="M70,130 L100,204 M84,124 L112,192" stroke="#0003" stroke-width="1.6" fill="none"/></g>`;
+  if(a.flash)wing+=`<path d="M60,116 C50,150 58,178 80,196 C70,168 70,140 76,112Z" fill="${a.flash}" opacity=".95"/>`;
+  // head extras
+  let hx='';
+  if(a.crown)hx+=`<g clip-path="url(#${id}h)"><ellipse cx="116" cy="62" rx="30" ry="17" fill="${a.crown}"/></g>`;
+  if(a.nape)hx+=`<g clip-path="url(#${id}h)"><path d="M84,70 Q92,104 128,112 L130,96 Q104,92 100,66Z" fill="${a.nape}"/></g>`;
+  if(a.patch)hx+=`<g clip-path="url(#${id}h)"><ellipse cx="138" cy="62" rx="12" ry="9" fill="${a.patch}"/></g>`;
+  if(a.face){hx+=`<g clip-path="url(#${id}h)"><ellipse cx="130" cy="86" rx="22" ry="17" fill="${a.face}"/></g>`;
+    if(a.faceLines)hx+=`<g clip-path="url(#${id}h)" stroke="${a.faceLines}" stroke-width="1.6" fill="none" opacity=".7"><path d="M112,82 q16,-4 34,0 M112,89 q16,-4 34,0 M114,96 q14,-3 28,0"/></g>`}
+  if(a.lappet)hx+=`<ellipse cx="143" cy="92" rx="8" ry="6" fill="${a.lappet}"/>`;
+  if(a.cheek)hx+=`<ellipse cx="113" cy="89" rx="${a.cheekR||10}" ry="${(a.cheekR||10)-1}" fill="${a.cheek}"/>`;
+  if(a.spots)hx+=`<circle cx="104" cy="94" r="2.3" fill="${a.spots}"/><circle cx="111" cy="99" r="2.3" fill="${a.spots}"/><circle cx="118" cy="102" r="2.3" fill="${a.spots}"/>`;
+  if(a.disc)hx+=`<g clip-path="url(#${id}h)"><ellipse cx="126" cy="84" rx="25" ry="24" fill="${a.disc}"/><g stroke="${mix(a.disc,'#000000',.25)}" stroke-width="1" opacity=".5" fill="none"><path d="M126,60 v-6 M110,66 l-4,-5 M142,66 l4,-5 M104,84 h-6 M148,84 h6 M110,102 l-4,5 M142,102 l4,5"/></g></g>`;
+  if(a.collar)hx+=`<path d="M88,94 Q104,122 134,114" stroke="${a.collarEdge||'#222'}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M90,97 Q105,124 132,116" stroke="${a.collar}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const crest=a.crest?crestSVG(a.crestKind,a.crest,shade,a.crestMul):'';
+  const foot=`<path d="M88,192 L88,202 M82,203 L94,203 M108,192 L108,202 M102,203 L114,203" stroke="${a.foot}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`;
+  const perch=o.perch===false?'':`<rect x="2" y="200" width="236" height="14" rx="7" fill="${a.perchC||'#8a5b36'}"/><path d="M26,201 l10,12 M170,201 l-8,12" stroke="#0004" stroke-width="2.5" stroke-linecap="round"/>`;
+  const vb=o.perch===false?'10 -12 220 312':'0 -26 240 326';
+  const sc=a.sc;
+  const inner=`${tail}${foot}
+<g class="body"><ellipse cx="98" cy="138" rx="46" ry="62" transform="rotate(-8 98 138)" fill="url(#${id}g)"/>
+<g clip-path="url(#${id}b)">${ov}${mottle}</g>
+${wing}</g>
+<g>${crest}<circle cx="118" cy="80" r="31" fill="${head}"/>
+${hx}${eye}${beak}</g>`;
+  return `<svg class="pbird ${o.cls||''}" viewBox="${vb}" role="img" aria-label="${esc(o.label||'Parrot')}" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="${id}g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${shade}"/></radialGradient>
+<clipPath id="${id}b"><ellipse cx="98" cy="138" rx="46" ry="62" transform="rotate(-8 98 138)"/></clipPath>
+<clipPath id="${id}h"><circle cx="118" cy="80" r="31"/></clipPath>
+<clipPath id="${id}w"><path d="${WING}"/></clipPath>
+</defs>
+${perch}
+<g transform="translate(98 200) scale(${sc}) translate(-98 -200)">${inner}</g>
+</svg>`;
+}
+/* picture tile for a species */
+function pic(sp,o={}){
+  return `<span class="tile ${o.sil?'sil':''}">${parrotSVG(sp.art,{alt:o.alt,perch:o.perch!==false,label:sp.n})}</span>`;
+}
+/* habitat scenes */
+const HAB={
+  outback:{bg:'linear-gradient(#5aa9e6,#ffd9a0 68%,#d98d5b)',deco:[['☀️',70,10],['🌵',6,60],['🪨',80,78]],perchC:'#8a5b36',n:'Australian outback'},
+  woodland:{bg:'linear-gradient(#6ab7ee,#e7f6c9 70%,#8fc46a)',deco:[['🌳',4,50],['☁️',66,8],['🌿',82,78]],perchC:'#8a5b36',n:'Eucalyptus woodland'},
+  rainforest:{bg:'linear-gradient(#3b8f5b,#7cc77a 60%,#2d6e46)',deco:[['🌴',4,44],['🌺',80,66],['🍃',70,10]],perchC:'#6b4a2a',n:'Rainforest'},
+  alpine:{bg:'linear-gradient(#9dc6ee,#e8f1f9 62%,#9aa7b3)',deco:[['🏔️',62,38],['❄️',8,12],['🪨',8,70]],perchC:'#6f6a64',n:'Mountain forest'},
+  island:{bg:'linear-gradient(#7fd0ee,#fff1c9 70%,#7dbb6a)',deco:[['🌴',6,44],['🌊',72,76],['☀️',74,8]],perchC:'#8a5b36',n:'Island'},
+  savanna:{bg:'linear-gradient(#78bff0,#ffe8b0 62%,#c9a24e)',deco:[['🌴',8,52],['🐂',76,70],['☀️',72,8]],perchC:'#8a5b36',n:'Savanna and palms'},
+  forest:{bg:'linear-gradient(#5aa3d8,#b8e2a4 64%,#4e9a56)',deco:[['🌲',6,50],['🍄',80,80],['🌤️',70,8]],perchC:'#7a5230',n:'Forest'},
+  mangrove:{bg:'linear-gradient(#7fd0ee,#d4efd0 62%,#5f9f78)',deco:[['🌿',6,56],['🦀',78,80],['🌊',60,70]],perchC:'#6b4a2a',n:'Mangroves'},
+  dry:{bg:'linear-gradient(#86c3ee,#fbe3a8 64%,#c98a4e)',deco:[['🌵',6,58],['🌾',78,68],['☀️',72,8]],perchC:'#8a5b36',n:'Dry country'},
+  city:{bg:'linear-gradient(#9fc8ee,#e7ecf2 66%,#aab4bf)',deco:[['🏙️',6,40],['⚡',76,50],['🌳',80,70]],perchC:'#6f6a64',n:'City park'},
+  hills:{bg:'linear-gradient(#7fbbea,#f6ecbf 64%,#a9b86a)',deco:[['⛰️',4,44],['🌾',78,72],['☀️',72,8]],perchC:'#8a5b36',n:'Hills and farmland'}
+};
+function sceneHTML(sp,o={}){
+  const h=HAB[sp.hab]||HAB.forest;
+  const decos=h.deco.map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}%" aria-hidden="true">${d[0]}</span>`).join('');
+  return `<div class="scene2" style="background:${h.bg}">${decos}<div class="sbird ${o.sil?'sil':''}">${parrotSVG(Object.assign({perchC:h.perchC},sp.art),{alt:o.alt,label:o.sil?'A mystery parrot':sp.n})}</div>${o.cap?`<span class="cap">${esc(o.cap)}</span>`:''}</div>`;
+}
+
+/* ================= DATA ================= */
+const REGIONS=[
+  {id:'aus',short:'Australia',n:'Australia',e:'🦘',need:0,col:'#e8a35a',desc:'Dry outback, eucalyptus woodland and huge noisy flocks. Australia is the home of cockatoos, lorikeets, budgies and cockatiels.'},
+  {id:'nzp',short:'NZ & New Guinea',n:'New Zealand & New Guinea',e:'🥝',need:4,col:'#5bb98b',desc:'Island parrots that grew up without land mammals, from mountain tricksters to a giant flightless night owl, plus the rainforests of New Guinea.'},
+  {id:'amer',short:'Americas',n:'The Americas',e:'🌎',need:9,col:'#e0654f',desc:'The Americas have the most parrot species of any region, including the giant macaws. One of the species you will meet no longer exists.'},
+  {id:'afr',short:'Africa',n:'Africa & Madagascar',e:'🌍',need:16,col:'#d9a93a',desc:'Forests, savannas and the island of Madagascar. Africa has fewer parrot species than other regions, but some are famous for their brains.'},
+  {id:'asia',short:'Asia',n:'Asia',e:'🐘',need:22,col:'#9a74d6',desc:'Long-tailed parakeets, tiny hanging parrots and rare island cockatoos. Some have lived with people for thousands of years.'}
+];
+const REG_BY=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+const STATUS={LC:'Least Concern',NT:'Near Threatened',VU:'Vulnerable',EN:'Endangered',CR:'Critically Endangered',EW:'Extinct in the Wild',EX:'Extinct'};
+
+const SPECIES=[
+/* ---------------- AUSTRALIA ---------------- */
+{id:'cockatiel',n:'Cockatiel',sci:'Nymphicus hollandicus',reg:'aus',hab:'outback',len:32,food:'🌾',
+ size:'About 30 to 33 cm long. Half of that is tail.',life:'15 to 25 years with good care',diet:'Grass seeds and grains',st:'LC',
+ clues:['I live in the dry inland parts of my continent, and I never stray far from water.','I am the smallest member of the cockatoo family, about 30 cm long, and half of me is tail.','My crest is a mood meter, and I have bright orange cheek patches.'],
+ facts:['Cockatiels are the smallest cockatoos. They share the crest and the powder down that keeps feathers clean.','Wild cockatiels are nomads that follow rain, seeds and water across Australia\'s dry interior.','A pet cockatiel can live 15 to 25 years, so adopting one is a long commitment.'],
+ adapt:'A long crest that signals mood to the flock.',
+ q:{q:'How long can a well-cared-for cockatiel live?',a:['15 to 25 years','1 to 2 years','4 to 5 years','50 to 60 years'],x:'With good care a cockatiel lives 15 to 25 years.'},
+ art:{body:'#8e95a3',head:'#ffd84a',wing:'#6a7180',wbar:'#f3f3f3',cheek:'#ff8a3d',crest:'#ffd84a',crestKind:'up',crestMul:.95,tail:'#656c7a',tailLen:1.15,beak:'#8b8b94',bk:.85,bky:.85,foot:'#6d6d75',sc:.92}},
+{id:'budgie',n:'Budgerigar',sci:'Melopsittacus undulatus',reg:'aus',hab:'dry',len:18,food:'🌾',
+ size:'About 18 cm long and 30 to 40 g',life:'Often 5 to 10 years as pets, sometimes much longer',diet:'Grass seeds',st:'LC',
+ clues:['I am a nomad of dry inland Australia. My flocks can swell to thousands of birds.','I am only about 18 cm long, and I am green and yellow in the wild.','My back and wings have black scalloped stripes, and the colour of my cere tells you if I am a boy or girl.'],
+ facts:['A budgie called Puck holds the record for the biggest bird vocabulary: 1,728 words.','Wild budgies are green and yellow. Breeders have created at least 32 colour mutations, like blue, white and yellow.','A male budgie\'s cere (the bump above the beak) is lavender or blue. A female\'s is pale brown or white.'],
+ adapt:'Green and yellow feathers hide it in dry grass.',
+ q:{q:'What colour is a wild budgerigar?',a:['Green and yellow','Sky blue','Pure white','Purple'],x:'Wild budgies are green and yellow. Blue, white and other colours were bred by people.'},
+ art:{body:'#7ac943',belly:'#7ac943',head:'#ffe45c',nape:'#ffe45c',wing:'#d6d25a',scallop:'#222',cheek:'#6a5acd',cheekR:7,spots:'#222',tail:'#3a64b8',tailLen:1.25,beak:'#d8c26a',bk:.7,bky:.75,sc:.8,foot:'#c9a98a'}},
+{id:'galah',n:'Galah',sci:'Eolophus roseicapilla',reg:'aus',hab:'outback',len:35,food:'🌱',
+ size:'About 35 cm long and 270 to 350 g',life:'Up to 72 years in human care, rarely 20 in the wild',diet:'Seeds picked from the ground',st:'LC',
+ clues:['I am one of my continent\'s most common birds. I feed on the ground in flocks of 10 to 1,000.','I am about 35 cm long, silver-grey on top with a rose-pink face and chest.','My name is also slang for a silly person!'],
+ facts:['"Galah" is Australian slang for a fool or clown, and it also describes the bird\'s bright pink look.','Galahs often feed in mixed flocks with other cockatoos and corellas.','Galahs have done well from land clearing and farm water points. Wild ones rarely reach 20 years, but captive birds have lived up to 72.'],
+ adapt:'Feeds in huge flocks so many eyes watch for danger.',
+ q:{q:'In Australian slang, what does "galah" mean when it is said about a person?',a:['A silly person','A very fast runner','A great singer','A good cook'],x:'Galah is slang for a fool or clown.'},
+ art:{body:'#b3b8bf',head:'#ee7a96',breast:'#ee7a96',belly:'#ee7a96',wing:'#9fa5ad',tail:'#8f959e',tailLen:.9,crest:'#f7b6c8',crestKind:'back',crestMul:1.15,beak:'#e6dccb',bk:.9,bky:.9,foot:'#8b8b8b',sc:1}},
+{id:'sulphur',n:'Sulphur-crested Cockatoo',sci:'Cacatua galerita',reg:'aus',hab:'woodland',len:50,food:'🥜',
+ size:'44 to 55 cm long',life:'20 to 40 years in the wild, over 70 in human care',diet:'Seeds, nuts, roots, fruit',st:'LC',
+ clues:['I live in woodlands in Australia and New Guinea, and my screech is truly loud.','I am a big white cockatoo, 44 to 55 cm long.','My crest is bright yellow, and in Sydney my flock learned to open rubbish bins.'],
+ facts:['In Sydney, cockatoos learned to open wheelie bins. The trick spread through neighbourhoods by copying.','Instead of oil, cockatoos make a fine powder that keeps their feathers waterproof.','Some captive sulphur-crested cockatoos dance to music.'],
+ adapt:'Powder down instead of preen oil.',
+ q:{q:'How did the bin-opening trick spread among Sydney\'s cockatoos?',a:['The birds copied each other','Every chick is born knowing it','People trained the whole flock','It spread by accident'],x:'Cockatoos learn from each other, so the trick spread by imitation.'},
+ art:{body:'#fbfbf6',head:'#fbfbf6',wing:'#efece0',tail:'#ece7d0',tailLen:.95,crest:'#ffe14d',crestKind:'fan',crestMul:1.2,beak:'#2c2c2c',bk:1.25,bky:1.2,foot:'#777',sc:1.08}},
+{id:'pinkcock',n:'Major Mitchell\'s Cockatoo',sci:'Lophochroa leadbeateri',reg:'aus',hab:'dry',len:36,food:'🌰',
+ size:'About 35 cm long',life:'The oldest known one lived to 83',diet:'Plant foods, from the ground and from trees',st:'EN',
+ stNote:'Endangered on Australia\'s national list',
+ clues:['I live in the dry, open inland of Australia, far from the coast.','I am a soft white and salmon-pink cockatoo.','My big crest is banded red and yellow, and I am listed as Endangered under Australian law.'],
+ facts:['It was named after the explorer Sir Thomas Mitchell. In 2023 BirdLife Australia renamed it the "pink cockatoo".','Females have a broader yellow stripe in the crest, and adult females develop a red eye.','The oldest recorded Major Mitchell\'s cockatoo lived to 83.'],
+ adapt:'A crest that opens like a fan during displays.',
+ q:{q:'What is the pink cockatoo\'s record age?',a:['83 years','12 years','25 years','40 years'],x:'The oldest recorded individual died aged 83.'},
+ art:{body:'#f6e6dc',head:'#f6e6dc',breast:'#f2a592',belly:'#f2a592',wing:'#fbf3ee',tail:'#fbf3ee',tailLen:.95,crest:['#f0f0f0','#e23b30','#f6c944','#e23b30','#f0f0f0'],crestKind:'fan',crestMul:1.1,beak:'#eadfce',bk:1.05,bky:1.05,foot:'#8b8b8b',sc:1}},
+{id:'rainbow',n:'Rainbow Lorikeet',sci:'Trichoglossus moluccanus',reg:'aus',hab:'woodland',len:28,food:'🌸',
+ size:'25 to 30 cm long and 75 to 157 g',life:'Many years',diet:'Nectar, pollen and fruit',st:'LC',
+ clues:['I live along my continent\'s east coast and gather in noisy flocks around flowering trees and city parks.','I am 25 to 30 cm long and wear nearly every colour: blue head, green back, orange chest.','My tongue ends in a brush, perfect for lapping up nectar.'],
+ facts:['The tip of a lorikeet\'s tongue is covered in tiny brush-like bristles that soak up nectar and pollen.','Rainbow lorikeets are the most commonly recorded bird in Australia\'s big annual bird count.','Pairs stay together for a long time, possibly for life, and nest in tree hollows.'],
+ adapt:'A brush-tipped tongue for nectar.',
+ q:{q:'What is special about a rainbow lorikeet\'s tongue?',a:['It has a brush-like tip','It is forked like a snake\'s','It is as long as its body','It is covered in spines'],x:'The brush-like tip collects nectar and pollen from flowers.'},
+ art:{body:'#34a853',head:'#2b4fb3',nape:'#ffd84a',breast:'#f58a1f',belly:'#3b2f8f',bars:'#b8560e',wing:'#2f9a47',tail:'#2e8f4b',tailLen:1.25,beak:'#f26a1b',bk:.95,bky:.9,iris:'#f26a1b',sc:.9,foot:'#8a8a8a'}},
+
+/* ---------------- NEW ZEALAND & NEW GUINEA ---------------- */
+{id:'kakapo',n:'Kākāpō',sci:'Strigops habroptilus',reg:'nzp',hab:'forest',len:60,food:'🌿',
+ size:'Males weigh 1.5 to 3 kg, the heaviest parrot on Earth',life:'Possibly up to 100 years',diet:'Leaves, shoots, roots and fruit',st:'CR',
+ clues:['I live on protected islands and I only come out at night.','I am the heaviest parrot in the world, round and moss-green with an owl-like face.','I cannot fly, and the boys boom from dug-out bowls to attract the girls.'],
+ facts:['The kākāpō is the only flightless parrot. It uses its wings for balance and can only parachute short distances.','Males dig bowls and boom for hours to attract females. Males do not help raise the chicks.','Kākāpō only breed in years when rimu trees fruit heavily. Around 325 are alive in 2026, up from about 50 at the lowest point.'],
+ adapt:'Flightless, nocturnal and a strong climber.',
+ q:{q:'What triggers kākāpō to breed?',a:['A heavy fruiting year of rimu trees','The first snowfall','A full moon','A volcano erupting'],x:'Kākāpō only breed when the rimu trees fruit heavily, every two to five years.'},
+ art:{body:'#8fb53a',mottle:'#3d4a1a',belly:'#cbd36f',head:'#8fb53a',disc:'#dedaa0',wing:'#7da232',tail:'#6f8c2c',tailLen:.55,beak:'#d8d0b6',bk:1.1,bky:1.15,foot:'#c9bfa6',sc:1.12}},
+{id:'kea',n:'Kea',sci:'Nestor notabilis',reg:'nzp',hab:'alpine',len:48,food:'🍇',
+ size:'46 to 50 cm long and 0.75 to 1 kg',life:'Not well known',diet:'More than 40 plant species, plus insects, snails and carrion',st:'EN',
+ clues:['I live in snowy mountains, even above the tree line.','I am olive-green, about 50 cm long, with a long curved beak.','Open my wings and you see orange. I solve logic puzzles and use tools.'],
+ facts:['The kea is the world\'s only alpine parrot.','Kea can solve puzzles that need pushing and pulling things in order, and have been filmed using tools. In tests they waited up to 160 seconds for a better reward.','Kea nest on the ground in burrows and crevices. There are only about 3,000 to 7,000 left, and they are fully protected.'],
+ adapt:'Eats nearly anything, which helps in a harsh mountain home.',
+ q:{q:'What colour is hidden under a kea\'s wings?',a:['Orange','Pure white','Black','Sky blue'],x:'The underside of a kea\'s wings is bright orange.'},
+ art:{body:'#6b7a2e',head:'#707f33',mottle:'#4f5a1e',wing:'#5b7b8a',flash:'#f4742a',rump:'#f4742a',tail:'#4e6b5a',tailLen:.8,beak:'#4d4a42',bk:1.35,bky:1.0,foot:'#6a6256',sc:1.04}},
+{id:'kaka',n:'Kākā',sci:'Nestor meridionalis',reg:'nzp',hab:'forest',len:45,food:'🍯',
+ size:'About 45 cm long and 390 to 560 g',life:'Many years; exact age not well known',diet:'Fruit, nectar, sap, honeydew and insect grubs',st:'VU',
+ stNote:'Threatened. Fully protected by law in New Zealand.',
+ clues:['I live in New Zealand\'s native forests and lap up tree sap with a bristly tongue.','I am a brown, olive and grey parrot about 45 cm long, with a pale crown.','I strip bark to dig out huhu grubs and show orange-scarlet colours under my wings.'],
+ facts:['Kākā strip bark to reach sap and dig out wood-boring beetle grubs.','Kākā were reintroduced to a Wellington sanctuary in 2002 and now fly over the city.','Wasps and bees compete with kākā for honeydew, and feeding them the wrong foods caused bone disease in chicks.'],
+ adapt:'A narrow, bristly tongue for sap and nectar.',
+ q:{q:'Why do introduced wasps and bees hurt kākā?',a:['They compete for honeydew','They sting the chicks','They eat the eggs','They scare away the fruit'],x:'Wasps and bees compete with kākā for sweet honeydew.'},
+ art:{body:'#6e6240',head:'#6e6240',crown:'#d8d8cf',cheek:'#c0702e',cheekR:9,belly:'#a8472b',wing:'#5a5236',flash:'#d8491f',tail:'#5a5236',tailLen:.85,beak:'#555',bk:1.2,bky:1.1,foot:'#6a6a6a',sc:1.02}},
+{id:'eclectus',n:'Eclectus Parrot',sci:'Eclectus roratus',reg:'nzp',hab:'rainforest',len:39,food:'🍈',
+ size:'35 to 42 cm long',life:'Many years',diet:'Fruit, figs, nuts, buds and blossoms',st:'LC',hasAlt:true,altLabel:'Female',baseLabel:'Male',
+ clues:['I live in rainforests from New Guinea to the Solomon Islands, and a tiny bit of Australia.','Boys and girls look so different, people once thought they were two species.','The boy is bright green with red under the wings. The girl is red with a blue belly.'],
+ facts:['Eclectus are the most sexually dimorphic of all parrots. The female is the brightly coloured one.','Scientists think the female\'s red may tell rivals "this hollow is taken", while the male\'s green hides him from hawks while he searches for food.','Nest hollows 20 to 30 metres up are rare, so a female may stay in hers for up to 11 months of the year.'],
+ adapt:'Different colours for different jobs: camouflage and nest guarding.',
+ q:{q:'Which eclectus parrots are red?',a:['The females','The males','Only the babies','Both look the same'],x:'Females are red and blue. Males are green.'},
+ art:{body:'#32b04a',head:'#32b04a',wing:'#2a9a42',tip:'#2b55c8',flash:'#e5242b',tail:'#2a9a42',tailLen:.9,beak:'#f39a1f',beak2:'#7a5a30',bk:1.05,bky:1.05,iris:'#f0b429',foot:'#777',sc:1,
+  alt:{body:'#d9202c',head:'#d9202c',belly:'#3a3fc4',breast:'#d9202c',wing:'#b01a26',tip:'#3a3fc4',flash:null,tail:'#b01a26',beak:'#222',beak2:'#111',rump:'#3a3fc4'}}},
+{id:'pesquet',n:'Pesquet\'s Parrot',sci:'Psittrichas fulgidus',reg:'nzp',hab:'rainforest',len:46,food:'🍈',
+ size:'About 46 cm long and 680 to 800 g',life:'Not well known',diet:'Almost only figs',st:'VU',
+ clues:['I live in the mountain rainforests of one huge tropical island.','I am black with a red patch, about 46 cm long.','My face is bare and black and my hooked beak looks like a vulture\'s. I eat almost nothing but figs.'],
+ facts:['Its bare head gives it the nickname "vulturine parrot". Scientists think bare skin may keep sticky fruit juice from matting feathers.','It feeds almost only on a few fig species, which makes it very dependent on forests.','People hunt it for its prized red feathers, and its forest is being cleared.'],
+ adapt:'A bare head and a hooked bill for eating soft fruit.',
+ q:{q:'What do Pesquet\'s parrots eat almost exclusively?',a:['Figs','Insects','Carrion','Pine seeds'],x:'It is a fig specialist.'},
+ art:{body:'#2b2b2e',head:'#2a2a2e',face:'#16161a',belly:'#d62c2c',wing:'#25252a',band:'#d62c2c',tail:'#2b2b2e',tailLen:1.1,beak:'#4d4d52',bk:1.25,bky:1.2,foot:'#444',sc:1}},
+{id:'palm',n:'Palm Cockatoo',sci:'Probosciger aterrimus',reg:'nzp',hab:'rainforest',len:58,food:'🥥',
+ size:'55 to 60 cm long and about 1 kg',life:'At least 56 years in a zoo',diet:'Pandanus fruit and kanari nuts',st:'NT',
+ clues:['I live in the rainforests of New Guinea and the very tip of Cape York in Australia.','I am a huge smoky-black cockatoo, 55 to 60 cm long, with a massive hooked beak.','I drum on dead branches with sticks, and my bare red cheeks change colour when I get excited.'],
+ facts:['Males drum with sticks or seed pods on hollow branches. The sound carries about 100 metres, and scientists found they craft their own drumming tools.','A palm cockatoo lays just one egg every second year, one of the slowest breeding rates of any parrot.','The oldest confirmed palm cockatoo lived 56 years at London Zoo.'],
+ adapt:'A huge beak cracks hard nuts; drumming replaces song.',
+ q:{q:'How often does a palm cockatoo lay an egg?',a:['One egg every second year','Ten eggs every spring','Two eggs every month','Eggs only in winter'],x:'Palm cockatoos have one of the slowest breeding rates of any parrot.'},
+ art:{body:'#4b4b52',head:'#4b4b52',wing:'#3e3e45',tail:'#3a3a40',tailLen:1,crest:'#3a3a40',crestKind:'up',crestMul:1.35,cheek:'#e8402e',cheekR:13,beak:'#1f1f22',bk:1.5,bky:1.4,foot:'#444',sc:1.1}},
+
+/* ---------------- THE AMERICAS ---------------- */
+{id:'hyacinth',n:'Hyacinth Macaw',sci:'Anodorhynchus hyacinthinus',reg:'amer',hab:'savanna',len:100,food:'🥥',
+ size:'About 1 m long and 1.2 to 1.7 kg',life:'Over 50 years in human care',diet:'Hard palm nuts',st:'VU',
+ clues:['I live in the Pantanal wetlands and palm savannas of South America.','I am the longest parrot in the world, about 1 metre from head to tail, and cobalt blue.','I crack rock-hard palm nuts, and I have a yellow ring around each eye.'],
+ facts:['The acuri palm nut is so hard it needs to pass through a cow before the macaws can eat it.','Its powerful beak can crack even macadamia nuts and Brazil nut pods.','Cattle ranching, fires and the pet trade have threatened it. Its numbers rose from about 3,000 in 1987 to roughly 6,500 by 2004.'],
+ adapt:'The strongest beak of any parrot, for palm nuts.',
+ q:{q:'What helps hyacinth macaws get at very hard acuri nuts?',a:['The nuts soften after passing through cattle','They drop the nuts from great heights','They wait for fire to crack them','They roll them down hills'],x:'Acuri nuts are eaten once they have passed through cows\' digestion.'},
+ art:{body:'#2a4cc4',head:'#2f52cc',belly:'#3156d6',wing:'#2742b0',tail:'#1f3a9a',tailLen:1.75,ring:'#ffd23a',lappet:'#ffd23a',beak:'#1d1d22',bk:1.55,bky:1.45,sc:1.1,foot:'#555'}},
+{id:'scarlet',n:'Scarlet Macaw',sci:'Ara macao',reg:'amer',hab:'rainforest',len:84,food:'🍌',
+ size:'About 84 cm long. More than half is tail.',life:'40 to 50 years typical, up to 75 in human care',diet:'Fruit, nuts, seeds and flowers',st:'LC',
+ clues:['I fly over rainforests from Mexico to Bolivia and gather at riverbank clay licks.','I am about 84 cm long, and more than half of that is tail.','I am mostly bright red, with yellow and blue wings, and I mate for life.'],
+ facts:['Scarlet macaws gather at clay licks to eat clay, which may help with digestion and gives them salt and minerals.','They typically stay with one partner for life.','The species is common overall, but the northern group in Central America is much more threatened.'],
+ adapt:'Clay licks give minerals the fruit and seeds lack.',
+ q:{q:'Why do macaws gather at riverbank clay licks?',a:['To eat clay for digestion and minerals','To build nests','To clean their feet','To hide from hawks'],x:'Clay helps digestion and supplies nutrients like sodium and calcium.'},
+ art:{body:'#e0201c',head:'#e0201c',shoulder:'#e0201c',wing:'#2a5fd1',band:'#ffd23a',tail:'#d52a1f',tailTip:'#2a5fd1',tailLen:1.75,face:'#f6efe8',faceLines:'#444',rump:'#5fb3e8',beak:'#efe3d0',beak2:'#222',bk:1.5,bky:1.4,sc:1.08,foot:'#555'}},
+{id:'bluegold',n:'Blue-and-yellow Macaw',sci:'Ara ararauna',reg:'amer',hab:'savanna',len:86,food:'🥥',
+ size:'81 to 91 cm long and 1 to 1.5 kg',life:'30 to 35 years in the wild',diet:'Nuts, seeds, fruit and bark',st:'LC',
+ clues:['I live in the forests, savannas and palm swamps of Central and South America.','I am 81 to 91 cm long, with an aqua-blue back and a golden-yellow belly.','Almost all of my nests are in dead palm trees, and my bare white face can blush.'],
+ facts:['Its bare, white face skin can blush, and the pattern of tiny black feathers around its eyes is unique to each bird.','They nearly always nest in dead palms, and usually only one chick survives of two or three.','Trade has pushed them out of Paraguay and Trinidad, though a reintroduction in Trinidad was tried.'],
+ adapt:'Bare facial skin shows emotions.',
+ q:{q:'Where do blue-and-yellow macaws nearly always nest?',a:['In dead palm trees','On cliffs','In termite mounds underground','In reed beds'],x:'They nest in dead palms, mostly the moriche palm.'},
+ art:{body:'#2b9bd8',head:'#2b9bd8',crown:'#6fbe44',belly:'#f5b61c',breast:'#f5b61c',wing:'#2b8fd0',tail:'#2a7fc4',tailLen:1.7,face:'#f6f6f2',faceLines:'#333',beak:'#1d1d22',bk:1.5,bky:1.4,sc:1.08,foot:'#555'}},
+{id:'spix',n:'Spix\'s Macaw',sci:'Cyanopsitta spixii',reg:'amer',hab:'dry',len:56,food:'🌰',
+ size:'About 56 cm long and 300 g',life:'Probably 30 years or more',diet:'Seeds and nuts of caatinga plants',st:'EW',
+ clues:['I used to live along rivers in a dry scrubland in Brazil.','I am blue with a grey-blue head and a bare dark face, about 56 cm long.','I vanished from the wild in 2000 and was declared Extinct in the Wild in 2019, then released again in 2022.'],
+ facts:['The last known wild male disappeared in October 2000. The IUCN declared the species Extinct in the Wild in 2019.','About 177 Spix\'s macaws lived in human care in 2022, all descended from just 7 wild-caught founders.','Birds were released in Brazil in 2022, and the first chicks hatched in the wild in October 2023.'],
+ adapt:'Lived only in tree galleries along one river basin.',
+ q:{q:'In which year were Spix\'s macaws first released back into the wild in Brazil?',a:['2022','1950','2005','2030'],x:'The first birds raised in human care were released in June 2022.'},
+ art:{body:'#5b8fd6',head:'#8ea0b4',belly:'#5f93da',wing:'#4a7bc4',tail:'#3f6fb8',tailLen:1.5,face:'#5a5f68',iris:'#f2c94c',beak:'#262629',bk:1.25,bky:1.15,sc:1,foot:'#555'}},
+{id:'sunconure',n:'Sun Parakeet',sci:'Aratinga solstitialis',reg:'amer',hab:'savanna',len:30,food:'🍊',
+ size:'About 30 cm long and 110 g',life:'Many years',diet:'Fruit, flowers, seeds',st:'EN',
+ clues:['I live in the north-east of South America, in flocks of 15 to 30.','I am golden-yellow with an orange face and green and blue wing tips, about 30 cm long.','My babies are green until they grow up, and I am Endangered.'],
+ facts:['Young sun parakeets are mostly green. The golden yellow and orange appear when they mature.','Fewer than 2,500 live in the wild. In 20 years they declined by 50 to 79% in one Brazilian state.','Flocks stay close together, and some pairs may breed cooperatively with help from the flock.'],
+ adapt:'Bright colours help flocks stay together.',
+ q:{q:'What colour are young sun parakeets?',a:['Mostly green','Pure white','Bright red','Black'],x:'Juveniles are mostly green until they mature.'},
+ art:{body:'#ffc61a',head:'#ffb31a',cheek:'#ff8a1c',cheekR:12,belly:'#ff9a1c',breast:'#ffb31a',wing:'#4a9a3c',tip:'#2b55c8',tail:'#6a9a3a',tailLen:1.2,ring:'#f4efe0',beak:'#2f2f2f',bk:1,bky:1.05,sc:.9,foot:'#777'}},
+{id:'monk',n:'Monk Parakeet',sci:'Myiopsitta monachus',reg:'amer',hab:'city',len:29,food:'🌽',
+ size:'About 29 cm long and 95 to 120 g',life:'Often 15 to 20 years',diet:'Seeds, fruit, vegetables, grain and sometimes insects',st:'LC',
+ clues:['I come from the cool south of South America, but I now live in cities across the world.','I am a green parakeet about 29 cm long with a grey face and chest.','I build a huge nest of sticks with many "apartments" instead of using a tree hole.'],
+ facts:['Monk parakeets build large nests outside, in trees or on man-made structures. Many pairs share one nest, each in its own chamber.','Escaped pets set up wild colonies in places like New York, Chicago, Florida and Spain. Spain holds more than 80% of Europe\'s feral monk parakeets.','In its home range it is common and counted as a crop pest.'],
+ adapt:'Builds its own nest, so it needs no tree holes.',
+ q:{q:'What does a monk parakeet do that most parrots never do?',a:['Builds a large nest of its own','Hibernates in winter','Lives underground','Migrates across oceans'],x:'Most parrots use holes; monk parakeets weave big shared nests.'},
+ art:{body:'#6bb33c',head:'#6bb33c',face:'#c9ccd0',breast:'#c9ccd0',belly:'#b9c78a',bars:'#8f949a',wing:'#5aa032',tip:'#3d6fc4',tail:'#4d9a30',tailLen:1.3,beak:'#f0a35a',bk:.95,bky:.95,sc:.9,foot:'#999'}},
+{id:'amazon',n:'Blue-fronted Amazon',sci:'Amazona aestiva',reg:'amer',hab:'savanna',len:38,food:'🥭',
+ size:'About 38 cm long',life:'Many years',diet:'Seeds, fruit and flowers',st:'LC',
+ clues:['I live in forests, woodland and palm groves in the middle of South America.','I am a mostly green parrot, about 38 cm long, with a dark beak.','I have blue feathers above my beak and a yellow face, and I love to sing.'],
+ facts:['Many blue-fronted amazons mimic speech, and some are almost as good as the yellow-headed amazons.','More than 413,000 wild-caught birds were recorded in trade after the species was listed under CITES in 1981.','They are nearly gone from Paraguay and a pest of crops in parts of their range.'],
+ adapt:'Mimicry helps keep flocks in touch.',
+ q:{q:'What colour are the feathers above a blue-fronted amazon\'s beak?',a:['Blue','Red','White','Orange'],x:'The forehead is blue, the face and crown yellow.'},
+ art:{body:'#3f9a3a',head:'#4aa63f',patch:'#4a8fe0',face:'#ffd84a',wing:'#368a33',band:'#e03a2a',tail:'#2f7f2d',tailLen:.85,beak:'#444',beak2:'#555',bk:1.15,bky:1.15,iris:'#f08a2b',sc:1,foot:'#777'}},
+{id:'carolina',n:'Carolina Parakeet',sci:'Conuropsis carolinensis',reg:'amer',hab:'forest',len:33,food:'🌰',
+ size:'About 33 cm long',life:'Unknown',diet:'Seeds, fruit, buds. Cockleburs were a favourite.',st:'EX',
+ clues:['I once lived in forests across the eastern United States.','I was green with a yellow head and an orange face, about 33 cm long.','I am extinct. My last known relative died in a zoo in 1918.'],
+ facts:['It was the only parrot native to much of the eastern United States.','The last known captive bird, Incas, died at the Cincinnati Zoo on 21 February 1918.','Forests were cleared, birds were shot for farm protection and hat feathers, and flocking made mass hunting easy.'],
+ adapt:'Huge flocks. That made mass hunting easy.',
+ q:{q:'Where did the last captive Carolina parakeet die?',a:['Cincinnati Zoo','London Zoo','San Diego Zoo','A museum in Paris'],x:'Incas died at the Cincinnati Zoo in 1918.'},
+ art:{body:'#5fae3a',head:'#ffd23a',patch:'#f08a2b',face:'#f08a2b',shoulder:'#ffd23a',wing:'#4f9a30',tail:'#4f9a30',tailLen:1.35,beak:'#efe6d0',bk:1,bky:1,sc:.95,foot:'#c9b9a0'}},
+
+/* ---------------- AFRICA & MADAGASCAR ---------------- */
+{id:'grey',n:'Grey Parrot',sci:'Psittacus erithacus',reg:'afr',hab:'rainforest',len:33,food:'🌴',
+ size:'About 33 cm long and 400 g',life:'About 23 years in the wild, 40 to 60 in human care',diet:'Fruit, nuts and seeds',st:'EN',
+ clues:['I live in the forests of equatorial Africa, from Ghana to Kenya.','I am about 33 cm long, mostly grey, with a black bill.','My tail is bright red, and a famous one of me called Alex learned more than 100 words.'],
+ facts:['Alex, studied by Irene Pepperberg, could tell apart colours, shapes and materials, and even seemed to understand a zero-like idea.','Between 1994 and 2003, over 359,000 grey parrots were traded internationally, and many died on the way to market.','Grey parrots were listed as Endangered in 2016. In Ghana their numbers fell by 90% or more since 1992.'],
+ adapt:'Big brain, big social skills.',
+ q:{q:'Who was Alex?',a:['A grey parrot that learned over 100 words','A kakapo in a sanctuary','A macaw in a zoo','A famous cockatoo in Sydney'],x:'Alex was a grey parrot studied by Dr Irene Pepperberg.'},
+ art:{body:'#8d939c',head:'#848a94',belly:'#9ca2ab',wing:'#757b85',tail:'#d1242a',tailLen:.8,face:'#f1f1f1',iris:'#f2d24a',beak:'#222',bk:1.2,bky:1.15,sc:1,foot:'#6a6a6a'}},
+{id:'cape',n:'Cape Parrot',sci:'Poicephalus robustus',reg:'afr',hab:'forest',len:34,food:'🥜',
+ size:'A large, short-tailed parrot, about 34 cm',life:'Many years',diet:'Yellowwood fruit and nuts',st:'VU',
+ clues:['I live only in one country, in misty mountain forests near the coast.','I am a large, short-tailed parrot with a huge beak and an olive-yellow head.','I crack the nuts of yellowwood trees, and I nest in old tree holes.'],
+ facts:['It lives only in South Africa, mostly in forests of the Eastern Cape, and eats the fruit kernels of African yellowwood trees.','A disease called beak and feather disease, logging of old yellowwoods and loss of nest holes are its main threats.','Volunteer counts rose from about 500 in 2000 to over 1,000, and nest boxes have helped.'],
+ adapt:'A massive beak for cracking yellowwood kernels.',
+ q:{q:'Which trees are the most important food for Cape parrots?',a:['African yellowwoods','Baobabs','Acacias','Palms'],x:'They crack open yellowwood fruit kernels.'},
+ art:{body:'#4f5e2a',head:'#a3a64a',patch:'#f08a2b',belly:'#5a6a30',shoulder:'#d14b25',wing:'#3f4d22',tail:'#3a461f',tailLen:.7,beak:'#555',bk:1.5,bky:1.4,sc:1.05,foot:'#666'}},
+{id:'senegal',n:'Senegal Parrot',sci:'Poicephalus senegalus',reg:'afr',hab:'savanna',len:23,food:'🥭',
+ size:'About 23 cm long and 120 to 170 g',life:'25 to 30 years in the wild, up to 50 in human care',diet:'Mostly fruit',st:'LC',
+ clues:['I live in West Africa and move around to follow ripe fruit.','I am about 23 cm long, with a charcoal-grey head and a green back.','My belly looks like a yellow vest.'],
+ facts:['A study in Senegal found 77% of its diet was fruit, 22% seeds, and 1% flowers.','In parts of West Africa like Ghana, the "vest" is deep orange or red instead of yellow.','They nest in tree holes, often in oil palms, and the female incubates the eggs for about 4 weeks.'],
+ adapt:'Moves with the fruit seasons.',
+ q:{q:'What did scientists find Senegal parrots eat most?',a:['Fruit','Insects','Fish','Tree bark'],x:'About 77% of the diet was fruit.'},
+ art:{body:'#4aa045',head:'#6b6f78',vest:'#f5a823',belly:'#f5a823',wing:'#3a8a3a',tail:'#3a8a3a',tailLen:.7,iris:'#f2d24a',beak:'#6a6a70',bk:1.05,bky:1.05,sc:.9,foot:'#777'}},
+{id:'lovebird',n:'Rosy-faced Lovebird',sci:'Agapornis roseicollis',reg:'afr',hab:'dry',len:17,food:'🌾',
+ size:'17 to 18 cm long',life:'Many years',diet:'Seeds, fruit and buds',st:'LC',
+ clues:['I live in the dry south-west of Africa and gather at pools to drink.','I am a tiny green parrot, about 17 to 18 cm, with a blue rump.','My face is rose-pink, and sometimes I move into a weaver bird\'s giant nest.'],
+ facts:['Some pairs nest in a chamber of a sociable weaver\'s giant communal nest, in rock crevices, or even in house roofs.','Females tear strips of material and tuck them into their back feathers to carry to the nest.','In the wild they sleep pressed side by side, and flocks can number in the hundreds when food is plentiful.'],
+ adapt:'Depends on water, so lives near pools.',
+ q:{q:'Where might a rosy-faced lovebird nest in the wild?',a:['In a sociable weaver\'s communal nest','In a termite mound underground','On the open ground','In a hollow baobab only'],x:'Lovebirds often use compartments in the huge communal nests of sociable weavers.'},
+ art:{body:'#4cae3c',head:'#4cae3c',face:'#ee6d86',patch:'#ee6d86',rump:'#2d6fd6',wing:'#3f9a34',tail:'#3a8a30',tailLen:.6,beak:'#e8d39c',bk:.85,bky:.9,sc:.78,foot:'#aa9'}},
+{id:'vasa',n:'Greater Vasa Parrot',sci:'Coracopsis vasa',reg:'afr',hab:'forest',len:50,food:'🍒',
+ size:'About 50 cm long. Females are about 25% larger than males.',life:'Not well known',diet:'Berries, fruit, nuts and seeds',st:'LC',hasAlt:true,altLabel:'Breeding female',baseLabel:'Normal look',
+ clues:['I live on Madagascar and the Comoros islands.','I am a dull grey-black parrot, and the girls are about 25% bigger than the boys.','When a mother is raising chicks, her head feathers fall out and her skin turns bright orange!'],
+ facts:['Vasa females are bigger than males and are the dominant sex.','During nesting the female sheds her head feathers and develops bright orange skin.','Its population is thought to be declining, mostly from habitat loss, but it is still common enough to be Least Concern.'],
+ adapt:'Orange bare skin during breeding.',
+ q:{q:'What happens to a female vasa parrot\'s head when she is raising chicks?',a:['The feathers fall out and the skin turns orange','It turns bright blue','Her crest grows tall','Nothing changes'],x:'She sheds head feathers and shows bright orange skin.'},
+ art:{body:'#4a4650',head:'#4a4650',wing:'#3e3a44',tail:'#3a3640',tailLen:.8,beak:'#e9dfd0',bk:1.1,bky:1.1,sc:1.02,foot:'#555',alt:{head:'#f08a3a',face:'#f08a3a',beak:'#e9dfd0'}}},
+
+/* ---------------- ASIA ---------------- */
+{id:'ringneck',n:'Rose-ringed Parakeet',sci:'Psittacula krameri',reg:'asia',hab:'city',len:40,food:'🍎',
+ size:'37 to 43 cm long including the tail',life:'Many years',diet:'Buds, fruit, seeds, nuts and nectar',st:'LC',
+ clues:['I come from tropical Africa and South Asia, but I now also live in London and other European cities.','I am a bright green parakeet, 37 to 43 cm long, with a long tail and a red beak.','Only grown-up boys wear a pink and black ring around the neck.'],
+ facts:['In 2015 a count found 85,220 wild rose-ringed parakeets in Europe, with London at the centre of the UK\'s 31,100.','Adult males have the pink and black neck ring. Females and young birds have no ring or only a faint one.','Both sexes can mimic human speech, and their population is increasing.'],
+ adapt:'Adaptable diet helps it thrive in cities.',
+ q:{q:'Which rose-ringed parakeets have the pink and black neck ring?',a:['Adult males','Adult females','Only chicks','Every bird'],x:'The ring appears on grown-up males.'},
+ art:{body:'#7bc043',head:'#86c94c',belly:'#9ad060',collar:'#e8708a',collarEdge:'#222',wing:'#69ad39',tail:'#4aa88a',tailLen:1.7,beak:'#d2282f',bk:1,bky:1,sc:.95,foot:'#999'}},
+{id:'alexandrine',n:'Alexandrine Parakeet',sci:'Psittacula eupatria',reg:'asia',hab:'hills',len:59,food:'🌽',
+ size:'56 to 62 cm long and 200 to 300 g',life:'Many years',diet:'Seeds, buds, fruit and nuts',st:'NT',
+ clues:['I live in South and Southeast Asia, and my name comes from a famous ancient king.','I am big for a parakeet: 56 to 62 cm from head to tail tip.','I have a red patch on each shoulder and a big red beak.'],
+ facts:['It is named after Alexander the Great, who carried birds from the Punjab back to Europe and the Mediterranean.','Wild flocks can damage ripening maize and fruit crops.','It is Near Threatened because of steep declines in parts of its native range.'],
+ adapt:'A strong beak for nuts and hard seeds.',
+ q:{q:'After whom is the Alexandrine parakeet named?',a:['Alexander the Great','Alexander Graham Bell','Queen Alexandra of Denmark','A town called Alexandria in Egypt'],x:'Alexander the Great brought these parrots from India to Europe.'},
+ art:{body:'#6bb33c',head:'#75bb44',collar:'#e8708a',collarEdge:'#222',shoulder:'#9b2335',wing:'#5a9f32',tail:'#4a8f4a',tailLen:1.75,beak:'#d2282f',bk:1.3,bky:1.3,sc:1.05,foot:'#999'}},
+{id:'plumhead',n:'Plum-headed Parakeet',sci:'Psittacula cyanocephala',reg:'asia',hab:'hills',len:35,food:'🌸',
+ size:'33 to 37 cm long and 55 to 85 g',life:'Many years',diet:'Grains, fruit and flower petals',st:'LC',
+ clues:['I live in the Indian subcontinent, from the Himalayan foothills to Sri Lanka.','I am a slim green parakeet, 33 to 37 cm, and I zip through the air in fast, twisting flocks.','Boys have plum-red heads, but girls have bluish-grey ones.'],
+ facts:['It eats the fleshy petals of flowers like Butea and Salmalia as well as grain and fruit.','It is noisy and gregarious, flies swiftly with twists and turns, and roosts in big groups.','Males have a black and green neck collar. Females lack it.'],
+ adapt:'Fast, twisting flight in flocks makes it hard for hawks to target one bird.',
+ q:{q:'What colour is the female plum-headed parakeet\'s head?',a:['Bluish-grey','Red','Yellow','Black'],x:'Males have plum-red heads. Females are bluish-grey.'},
+ art:{body:'#79b83b',head:'#b0306a',crown:'#8a4aa8',collar:'#3aa89a',collarEdge:'#111',shoulder:'#d1242a',wing:'#69a835',tail:'#4aa88a',tailTip:'#f4f0c8',tailLen:1.6,beak:'#f3c53a',bk:.95,bky:.95,sc:.9,foot:'#aa9'}},
+{id:'hanging',n:'Vernal Hanging Parrot',sci:'Loriculus vernalis',reg:'asia',hab:'rainforest',len:14,food:'🍌',
+ size:'About 14 cm long',life:'Not well known',diet:'Fruit, seeds, buds and flower nectar',st:'LC',
+ clues:['I live in the forests of India and Southeast Asia, where I visit banyan fruit and flowering plantains.','I am one of the smallest parrots, about 14 cm, with a very short tail.','I am green with a red beak and rump. My family is named for sleeping hanging upside down.'],
+ facts:['Hanging parrots are named for their habit of roosting upside down, like bats.','Males have a red rump and bill and a blue throat patch. Females have a green patch instead.','The tiniest parrot of all is the buff-faced pygmy parrot, which weighs under 10 g.'],
+ adapt:'Hangs from branches to reach fruit and flowers.',
+ q:{q:'Why are these small parrots called "hanging parrots"?',a:['They often hang upside down when they rest','They live on cliffs','They hang their nests from cables','They only eat hanging fruit'],x:'Hanging parrots roost hanging upside down.'},
+ art:{body:'#4aa83a',head:'#52b040',rump:'#d1242a',cheek:'#4a8fe0',cheekR:6,wing:'#3a9a30',tail:'#3a9a30',tailLen:.4,iris:'#f6a623',beak:'#d1242a',bk:.85,bky:.9,sc:.62,foot:'#e69a5a'}},
+{id:'philcock',n:'Philippine Cockatoo',sci:'Cacatua haematuropygia',reg:'asia',hab:'mangrove',len:30,food:'🥥',
+ size:'About 30 cm long',life:'Not well known',diet:'Fruit, seeds and nuts',st:'CR',
+ clues:['I live only on islands in a tropical Asian country, in lowland forest near the coast and mangroves.','I am a small white cockatoo, about 30 cm long.','I have red feathers under my tail, and probably fewer than 1,000 of us remain.'],
+ facts:['Only about 430 to 750 mature birds remain, mostly on Palawan and the Sulu islands.','Illegal trapping for the cage-bird trade and clearing of lowland forest are the biggest threats.','The Katala Foundation has protected nests since 2008. At key sites the number rose from 23 in 1998 to 260 to 340 by 2015.'],
+ adapt:'Nests in tree holes near the coast.',
+ q:{q:'Besides forest loss, what is the biggest threat to the Philippine cockatoo?',a:['Illegal trapping for the pet trade','Volcanoes','Cold winters','Ocean storms alone'],x:'Illegal trapping for the cage-bird trade.'},
+ art:{body:'#fafafa',head:'#fafafa',wing:'#f1f1ee',tail:'#f1f1ee',tailTip:'#e8543f',vent:'#e8543f',tailLen:.8,crest:'#fafafa',crestKind:'tuft',crestMul:1,beak:'#e6dcc8',bk:1,bky:1,sc:.9,foot:'#777'}}
+];
+const SP_BY=Object.fromEntries(SPECIES.map(s=>[s.id,s]));
+const spOf=r=>SPECIES.filter(s=>s.reg===r);
+function foundIds(){return S?Object.keys(S.found):[]}
+function foundCount(){return foundIds().length}
+function foundSpecies(){return SPECIES.filter(s=>S.found[s.id])}
+function regUnlocked(r){return foundCount()>=REG_BY[r].need}
+function stChip(s){return `<span class="st ${s.st}">${STATUS[s.st]}</span>`}
+function stars(n,max=3){let o='';for(let i=0;i<max;i++)o+=i<n?'★':'<span class="off">★</span>';return `<span class="stars" aria-label="${n} of ${max} stars">${o}</span>`}
+
+/* ============ GENERAL QUESTION BANK ============ */
+const BANK=[
+ {c:'Parrot Basics',l:1,q:'About how many species of parrot are there in the world?',a:['About 400','About 40','About 4,000','About 40,000'],x:'There are around 400 parrot species, depending on who counts.'},
+ {c:'Parrot Basics',l:1,q:'How are a parrot\'s toes arranged?',a:['Two forward and two backward','Three forward and one back','All four forward','Two on each side'],x:'Parrots have zygodactyl feet: two toes point forward and two backward, perfect for climbing and holding food.'},
+ {c:'Parrot Basics',l:1,q:'Which region has the greatest variety of parrots?',a:['South America and Australasia','Northern Europe','Antarctica','The Arctic'],x:'Parrots are mostly tropical, and diversity peaks in South America and Australasia.'},
+ {c:'Parrot Basics',l:1,q:'Which part of a parrot\'s beak is special?',a:['The upper half is not fused to the skull and can move','It is made of soft rubber','It has teeth inside','It grows in a spiral'],x:'The upper mandible is movable, which gives parrots a strong, precise bite.'},
+ {c:'Parrot Basics',l:2,q:'What is the smallest parrot in the world?',a:['The buff-faced pygmy parrot','The budgerigar','The cockatiel','The lovebird'],x:'The buff-faced pygmy parrot weighs under 10 g and is about 8 cm long.'},
+ {c:'Parrot Basics',l:2,q:'What do touch receptors in a parrot\'s bill tip help it do?',a:['Feel and handle food precisely','Find water underground','Sense earthquakes','Smell predators'],x:'The bill tip organ helps parrots feel what they are holding.'},
+ {c:'Parrot Basics',l:2,q:'What is the main diet of most parrots?',a:['Seeds, nuts, fruit and plants','Fish','Insects only','Meat only'],x:'Most parrots eat seeds, nuts, fruit and buds. Some eat nectar, and a few eat animals.'},
+ {c:'Parrot Basics',l:2,q:'How many families are parrots divided into?',a:['Four','One','Ten','Twenty'],x:'Parrots are in four families: Old World parrots, African and New World parrots, cockatoos, and New Zealand parrots.'},
+ {c:'Parrot Basics',l:3,q:'Which parrot family do cockatoos belong to?',a:['Cacatuidae','Strigopidae','Psittacidae','Psittaculidae'],x:'Cockatoos are the family Cacatuidae.'},
+ {c:'Brains and Behaviour',l:1,q:'Which parrot is famous for learning more than 100 words?',a:['Alex, a grey parrot','Kevin the kea','Pip the cockatiel','Ruby the macaw'],x:'Alex the grey parrot learned over 100 words and could tell objects apart by colour, shape and material.'},
+ {c:'Brains and Behaviour',l:2,q:'Which parrot has been filmed using tools and solving puzzles in the mountains?',a:['Kea','Budgerigar','Galah','Cockatiel'],x:'Keas solve logic puzzles and have been filmed using tools.'},
+ {c:'Brains and Behaviour',l:2,q:'How did cockatoos in Sydney spread the trick of opening bins?',a:['By copying each other','By genes','By accident','By a human trainer'],x:'Social learning: birds watch others and copy.'},
+ {c:'Brains and Behaviour',l:2,q:'How many words did Puck the budgie know?',a:['1,728','17','170','17,280'],x:'Puck holds a world record vocabulary of 1,728 words.'},
+ {c:'Brains and Behaviour',l:3,q:'How long did kea wait for a better reward in a patience test?',a:['Up to 160 seconds','Up to 3 seconds','Up to 10 minutes','They would not wait'],x:'In experiments keas waited up to 160 seconds for a better treat.'},
+ {c:'Brains and Behaviour',l:3,q:'What does a palm cockatoo male do to attract a mate?',a:['Drums with a stick on a hollow branch','Builds a sandcastle','Fills a bowl with flowers','Sings opera'],x:'Males drum with tools like sticks or seed pods.'},
+ {c:'Adaptations',l:1,q:'Why does a lorikeet have a brush-tipped tongue?',a:['To collect nectar and pollen','To clean its feathers','To catch insects in flight','To taste the rain'],x:'Tiny bristles soak up nectar and pollen.'},
+ {c:'Adaptations',l:1,q:'Which parrot cannot fly?',a:['Kākāpō','Kea','Kākā','Budgie'],x:'The kākāpō is the world\'s only flightless parrot.'},
+ {c:'Adaptations',l:2,q:'Which parrot is the longest, at about one metre?',a:['Hyacinth macaw','Scarlet macaw','Alexandrine parakeet','Palm cockatoo'],x:'The hyacinth macaw is about 1 metre from head to tail tip.'},
+ {c:'Adaptations',l:2,q:'Which parrot is the heaviest?',a:['Kākāpō','Hyacinth macaw','Palm cockatoo','Kea'],x:'Males can weigh up to 3 kg or more.'},
+ {c:'Adaptations',l:2,q:'Why do hanging parrots have that name?',a:['They roost hanging upside down','They live under bridges','They hang from vines to drink','They sleep in hammocks'],x:'They often roost hanging upside down like bats.'},
+ {c:'Adaptations',l:3,q:'What do cockatoos and cockatiels make instead of oil to keep feathers waterproof?',a:['Powder down','Wax','Slime','Sweat'],x:'Powder down is a fine dust that keeps feathers clean and waterproof.'},
+ {c:'Adaptations',l:3,q:'Which parrot is the only one that lives in alpine regions?',a:['Kea','Kākāpō','Galah','Eclectus'],x:'The kea lives above the tree line in New Zealand\'s mountains.'},
+ {c:'Adaptations',l:3,q:'Why is the male eclectus parrot green?',a:['Scientists think it hides him in the canopy from predators','He is sick','It is a sign of old age','He eats green food'],x:'Green camouflage helps him forage in the treetops.'},
+ {c:'Where They Live',l:1,q:'Which continent is the cockatiel from?',a:['Australia','Africa','South America','Asia'],x:'Wild cockatiels live in Australia\'s dry interior.'},
+ {c:'Where They Live',l:1,q:'Where do macaws come from?',a:['Central and South America','Australia','Africa','Europe'],x:'Macaws live in the American tropics.'},
+ {c:'Where They Live',l:2,q:'Which country do kākāpō come from?',a:['New Zealand','Australia','Canada','Brazil'],x:'Kākāpō are native to New Zealand.'},
+ {c:'Where They Live',l:2,q:'Which large island is home to the greater vasa parrot?',a:['Madagascar','Iceland','Greenland','Sri Lanka'],x:'The greater vasa parrot lives on Madagascar and the Comoros.'},
+ {c:'Where They Live',l:2,q:'Which parrot was once native to the eastern United States?',a:['The Carolina parakeet','The scarlet macaw','The kea','The kakapo'],x:'The Carolina parakeet is now extinct.'},
+ {c:'Where They Live',l:3,q:'Which Asian parakeet lives wild in London?',a:['Rose-ringed parakeet','Plum-headed parakeet','Alexandrine parakeet','Vernal hanging parrot'],x:'London has the UK\'s biggest rose-ringed parakeet population.'},
+ {c:'Where They Live',l:3,q:'What wetland in South America is home to hyacinth macaws?',a:['The Pantanal','The Sahara','The Everglades','The Kalahari'],x:'The Pantanal is one of the world\'s biggest wetlands.'},
+ {c:'Conservation',l:1,q:'About what fraction of parrot species is threatened with extinction?',a:['About one third','About one in a hundred','Almost none','Almost all'],x:'Roughly a third of parrot species are threatened.'},
+ {c:'Conservation',l:1,q:'What does "Extinct in the Wild" mean?',a:['The species only survives in human care','All individuals are gone forever','The species is common','The species is new'],x:'Spix\'s macaw was in this state until reintroductions began.'},
+ {c:'Conservation',l:2,q:'Which threat nearly wiped out the kākāpō?',a:['Introduced mammals like cats, rats and stoats','Tidal waves','Volcanoes','Air pollution alone'],x:'Introduced predators hunt flightless birds at night.'},
+ {c:'Conservation',l:2,q:'What did the Carolina parakeet\'s flocking make easier?',a:['Mass hunting','Nest building','Winter migration','Finding water'],x:'Flocks could be shot in large numbers.'},
+ {c:'Conservation',l:2,q:'How many Spix\'s macaw founders gave rise to all the birds alive in human care?',a:['7','70','700','1'],x:'All 177 captive birds in 2022 came from 7 wild-caught founders.'},
+ {c:'Conservation',l:3,q:'Why is trade a danger for grey parrots?',a:['Many are taken from the wild and many die before reaching market','They are too heavy to carry','They are poisonous','They breed too fast'],x:'60 to 66% died between capture and market in the studies.'},
+ {c:'Conservation',l:3,q:'Which parrot species\' wild population is only about 430 to 750 mature birds?',a:['Philippine cockatoo','Rainbow lorikeet','Galah','Budgerigar'],x:'The Philippine cockatoo is Critically Endangered.'},
+ {c:'Conservation',l:3,q:'What problem hurt kākā chicks in a Wellington sanctuary in 2016?',a:['Bone disease from unsuitable food','Heatwaves','Floods','Hawks'],x:'80% of monitored chicks died from metabolic bone disease linked to unsuitable food.'}
+];
+
+/* ============ TRUE OR MYTH ============ */
+const MYTHS=[
+ {t:'All parrots can talk like people.',a:false,x:'Many parrots mimic, but ability varies a lot. Some barely do it at all.'},
+ {t:'Parrots only live in rainforests.',a:false,x:'Parrots live in deserts, grasslands, savannas, mangroves, and even snowy mountains.'},
+ {t:'The kākāpō cannot fly.',a:true,x:'It is the only flightless parrot.'},
+ {t:'Parrots have two toes pointing forward and two pointing backward.',a:true,x:'That is called zygodactyl.'},
+ {t:'A parrot\'s upper beak can move independently of its skull.',a:true,x:'It is not fused to the skull.'},
+ {t:'The female eclectus parrot is green.',a:false,x:'Females are red and blue. Males are green.'},
+ {t:'Every parrot species is common.',a:false,x:'About one third of parrot species are threatened.'},
+ {t:'The kea lives in hot jungles.',a:false,x:'The kea lives in cold New Zealand mountains.'},
+ {t:'Large parrots can live for decades, some for 60 or more years.',a:true,x:'Big macaws and cockatoos can live 60 to 80 years or more in human care.'},
+ {t:'Parrots only eat seeds.',a:false,x:'They also eat nectar, fruit, nuts, flowers, bark, sap and sometimes animals.'},
+ {t:'Some wild parrots live in big cities far from their native homes.',a:true,x:'Monk and rose-ringed parakeets have settled in cities like London, New York and Madrid.'},
+ {t:'The hyacinth macaw is the longest parrot.',a:true,x:'It measures about one metre.'},
+ {t:'Spix\'s macaws were released back into the wild in 2022.',a:true,x:'Birds bred in human care were released in Brazil in June 2022.'},
+ {t:'The last Carolina parakeet died in a zoo.',a:true,x:'Incas died in Cincinnati Zoo in 1918.'},
+ {t:'The kakapo is active mostly at night.',a:true,x:'It is nocturnal.'},
+ {t:'Cockatoos are the same thing as macaws.',a:false,x:'Cockatoos are a different family with crests, and macaws are long-tailed South American parrots.'}
+];
+
+/* ============ DESIGN-A-PARROT SCENARIOS ============ */
+const SCENARIOS=[
+ {id:'palm',e:'🌴',n:'The Palm Swamp',intro:'You are designing a parrot for a swampy savanna where the main food is rock-hard palm nuts.',reveal:'hyacinth',
+  steps:[{ask:'Which beak does your parrot need?',a:['A huge, powerful beak','A tiny soft beak','A long thin beak','No beak at all'],why:'Only a very strong beak can crack hard palm nuts.'},
+   {ask:'How big should it be?',a:['Very large, with a long tail for balance','Tiny, like a budgie','Medium, with no tail','Heavy and flightless'],why:'The biggest macaws are big enough to handle huge nuts and fly long distances over open land.'},
+   {ask:'Where should it nest?',a:['In a hollow in a palm or tree','Under the ground','On open sand','Floating on water'],why:'Hole nests protect eggs from rain and many predators.'}]},
+ {id:'euc',e:'🌸',n:'Flowering Woodland',intro:'Eucalyptus trees are covered in blossom, full of nectar and pollen.',reveal:'rainbow',
+  steps:[{ask:'What tongue helps most?',a:['A brush-tipped tongue','A tongue like a snake\'s','No tongue','A tongue as hard as stone'],why:'Brush-like bristles soak up nectar and pollen.'},
+   {ask:'How should it live?',a:['In noisy flocks that follow flowering trees','Alone and silent in a cave','Underground','In a nest of mud on the ground'],why:'Lorikeets travel in flocks to wherever trees are flowering.'},
+   {ask:'What should be on the menu?',a:['Nectar, pollen and soft fruit','Hard rocks','Meat only','Leaves only'],why:'These parrots live on sweet, soft food.'}]},
+ {id:'alp',e:'🏔️',n:'The Snowy Peaks',intro:'It is cold, windy and food is scarce above the tree line.',reveal:'kea',
+  steps:[{ask:'What should it eat?',a:['Almost anything: plants, insects, snails, even carrion','Only one kind of flower','Only fish','Nothing'],why:'In a harsh place, picky eaters starve. Flexible diets survive.'},
+   {ask:'What kind of brain?',a:['A curious, puzzle-solving brain','A brain that never learns','No brain','A tiny brain'],why:'Keas test new things, solve puzzles and learn from each other.'},
+   {ask:'Where should it nest?',a:['In a burrow or crevice under rocks and roots','At the top of a bare pole','In the open snow','In a tree in a warm jungle'],why:'Burrows shelter eggs from wind and cold.'}]},
+ {id:'isl',e:'🏝️',n:'The Island With No Ground Predators',intro:'Long ago, an island had no mammals to hunt on the ground, only hawks in the daytime.',reveal:'kakapo',
+  steps:[{ask:'When should it be active?',a:['At night','Only at noon in open sunshine','Only during rainstorms','Never'],why:'Hiding by day from hawks, and coming out at night, kept it safe.'},
+   {ask:'What about flying?',a:['It can save energy by staying on the ground','It must fly 100 km a day','It must fly in perfect formation','It must live in the clouds'],why:'Without ground predators flying was less necessary, and big wing muscles are costly.'},
+   {ask:'How do males find mates?',a:['They boom from dug-out bowls at night','They build tall towers','They bring fish','They never find mates'],why:'Males boom to call females from far away.'}]},
+ {id:'rain',e:'🌿',n:'The Crowded Canopy',intro:'There are few good nest holes in these tall rainforest trees, so females guard theirs all year.',reveal:'eclectus',
+  steps:[{ask:'What should the female look like?',a:['Bright red, easy to spot at a hollow','Dull brown','Invisible','Covered in moss'],why:'Scientists think the red warns other females: "this hollow is taken".'},
+   {ask:'What should the male look like?',a:['Green, hidden from hawks in the leaves','Bright red like the female','White','Black'],why:'Green camouflage helps him forage in the canopy.'},
+   {ask:'How high should the hollow be?',a:['20 to 30 metres up','Underground','At ground level','In a hole in the sand'],why:'High hollows are safer.'}]},
+ {id:'outb',e:'🏜️',n:'The Dry Outback',intro:'Water and seeds appear and disappear with the rain. Hawks watch from above.',reveal:'budgie',
+  steps:[{ask:'How should it travel?',a:['As a nomad in flocks, following rain','It never moves','It travels alone only','It lives in one tree'],why:'Budgerigars follow food and water, sometimes in flocks of thousands.'},
+   {ask:'What colour helps?',a:['Green and yellow, like dry grass','Pure bright blue','Pure white','Neon pink'],why:'Wild budgies are green and yellow.'},
+   {ask:'What should it eat?',a:['Grass seeds','Fish','Fruit only','Meat'],why:'Dry country grasses produce lots of small seeds.'}]},
+ {id:'fig',e:'🍈',n:'The Misty Fig Forest',intro:'A mountain forest of New Guinea where fig trees fruit through the year.',reveal:'pesquet',
+  steps:[{ask:'What should the diet be?',a:['Almost entirely figs','Only snails','Only seeds from the ground','Only insects'],why:'Pesquet\'s parrot feeds almost exclusively on figs.'},
+   {ask:'What about its head?',a:['A bare face so sticky fruit does not mat the feathers','A huge feather crown','A hat of moss','A very long beak only'],why:'Scientists think a bare head may keep it cleaner when eating juicy figs.'},
+   {ask:'What kind of beak?',a:['A long hooked bill for soft fruit','A tiny seed-cracking beak','A beak like a duck','A flat beak'],why:'The hooked bill tears apart soft fruit.'}]},
+ {id:'city',e:'🏙️',n:'The City Park',intro:'There are very few old trees with holes, but lots of poles, towers and buildings.',reveal:'monk',
+  steps:[{ask:'Where should it nest?',a:['In a big stick nest it builds itself','Only in tree holes','Underwater','On the sidewalk'],why:'Monk parakeets build big nests on trees or man-made structures.'},
+   {ask:'How should the nest work?',a:['Many pairs share it, each with its own chamber','One bird per giant nest','No eggs inside','A tiny nest for one egg'],why:'Their communal nests have separate "apartments".'},
+   {ask:'What should the diet be?',a:['Flexible: seeds, fruit, veg, grain, even insects','Only one rare flower','Only tree bark','Only fish'],why:'A flexible diet helps in cities.'}]}
+];
+
+/* ================= START + EXPEDITION MAP ================= */
+RENDER.start=function(){
+  const el=$('#v-start');
+  const pick=shuffle(SPECIES).slice(0,3);
+  el.innerHTML=`<div class="hero"><h1>🌍 Parrot Planet</h1>
+  <p style="font-size:19px">Travel the world, find 30 different kinds of parrots, and learn what makes each one amazing.</p>
+  <div class="row c" style="gap:0;flex-wrap:nowrap;max-width:420px;margin:0 auto">${pick.map(s=>`<div style="flex:1">${pic(s,{perch:false})}</div>`).join('')}</div></div>
+  <div class="card tint"><h3>Your mission</h3>
+  <ul class="facts"><li><b>Explore</b> five regions and spot parrots from clues.</li><li><b>Play</b> games about maps, adaptations, flying and rescuing rare species.</li><li><b>Collect</b> badges, passport stamps and feathers 🪶.</li></ul>
+  <label for="nm"><b>What is your explorer name?</b></label><br>
+  <input type="text" id="nm" maxlength="14" placeholder="Explorer name" autocomplete="off">
+  <p><button class="btn good wide" data-a="begin">Start my expedition</button></p></div>`;
+};
+UI.begin=()=>{
+  const v=($('#nm').value||'').trim().slice(0,14)||'Explorer';
+  S=newState(v);fixState();save();updateHud();
+  go('map');
+  openModal(`<h2>Welcome, ${esc(v)}!</h2><p>You start in <b>Australia</b>. Pick a parrot on the map, read the clues, and name the species. Fewer clues means more stars ⭐.</p>
+  <p>Spot enough parrots and new regions open up, from New Zealand and New Guinea to the Americas, Africa and Asia.</p>
+  <p class="center"><button class="btn" data-a="closeModal">Let's go!</button></p>`);
+};
+
+/* ----- world map drawing ----- */
+const GEO={
+  amer:[[[-168,66],[-156,71],[-140,70],[-125,70],[-95,72],[-82,69],[-80,62],[-70,61],[-62,57],[-56,52],[-66,45],[-70,42],[-75,38],[-76,34],[-81,31],[-80,26],[-82,28],[-84,30],[-90,29],[-97,27],[-97,22],[-95,18],[-91,18],[-88,21],[-87,16],[-83,15],[-83,10],[-79,9],[-77,8],[-81,8],[-86,12],[-92,14],[-97,16],[-105,20],[-106,23],[-112,29],[-110,23],[-115,30],[-118,34],[-124,40],[-125,48],[-130,54],[-140,60],[-150,61],[-158,57],[-165,60]],
+        [[-78,9],[-72,12],[-64,10],[-60,8],[-52,5],[-50,0],[-44,-2],[-35,-6],[-37,-12],[-40,-20],[-45,-23],[-48,-28],[-53,-34],[-57,-38],[-62,-40],[-65,-45],[-68,-52],[-72,-52],[-74,-46],[-73,-38],[-71,-30],[-70,-18],[-76,-14],[-81,-6],[-80,0],[-78,5]]],
+  afr:[[[-17,21],[-13,28],[-9,32],[-6,36],[10,37],[11,33],[20,31],[32,31],[34,27],[38,20],[43,12],[51,12],[46,5],[41,-2],[40,-10],[40,-16],[35,-24],[33,-28],[28,-33],[20,-35],[17,-31],[14,-22],[12,-15],[13,-9],[9,-1],[9,4],[4,6],[-4,5],[-8,4],[-13,8],[-17,14]],
+        [[44,-25],[47,-25],[50,-16],[49,-12],[46,-15],[44,-20]]],
+  asia:[[[-10,36],[-9,43],[-2,43],[-1,47],[-4,48],[2,51],[8,54],[9,57],[12,56],[18,60],[22,66],[28,71],[40,67],[60,70],[75,73],[100,77],[115,74],[140,72],[160,70],[175,68],[180,65],[170,60],[162,58],[156,51],[142,53],[140,48],[135,43],[129,41],[127,37],[126,34],[122,31],[120,24],[116,22],[110,20],[108,16],[107,10],[104,9],[100,13],[100,8],[103,1],[100,4],[98,9],[97,17],[94,17],[92,22],[88,22],[82,17],[79,10],[77,8],[73,17],[70,21],[67,25],[61,25],[57,26],[56,27],[51,30],[48,30],[50,26],[56,26],[59,22],[53,17],[44,13],[39,22],[35,28],[34,31],[35,36],[27,37],[26,40],[28,41],[23,40],[23,37],[19,42],[16,44],[14,45],[12,45],[16,41],[18,40],[16,38],[12,42],[9,44],[3,43],[-1,38]],
+        [[95,5],[98,4],[104,-2],[106,-6],[102,-4]],[[106,-6],[114,-7],[114,-8],[106,-7]],
+        [[109,1],[112,3],[117,7],[119,5],[118,0],[116,-4],[111,-3]],
+        [[119,-1],[122,1],[125,1],[122,-4],[120,-5]],
+        [[120,18],[122,18],[124,13],[126,8],[124,7],[122,11],[120,14]],[[117,9],[119,10],[118,8]],
+        [[130,31],[134,34],[139,36],[141,41],[141,37],[136,33]],[[80,9],[82,8],[80,6]]],
+  aus:[[[114,-22],[122,-18],[129,-15],[131,-12],[136,-12],[137,-16],[141,-12],[143,-11],[146,-19],[150,-23],[153,-26],[151,-34],[150,-37],[146,-39],[141,-38],[138,-35],[133,-32],[125,-33],[115,-34],[114,-27]],
+       [[145,-41],[148,-41],[147,-43],[145,-43]]],
+  nzp:[[[173,-35],[176,-37],[178,-38],[176,-41],[174,-41],[175,-39],[173,-36]],
+       [[172,-41],[174,-41],[172,-44],[170,-46],[167,-46],[168,-44]],
+       [[131,-1],[135,-3],[138,-2],[141,-3],[146,-6],[150,-10],[147,-9],[143,-9],[138,-8],[135,-4],[132,-3]],
+       [[155,-6],[158,-8],[160,-10],[157,-9]],[[166,-15],[168,-17],[168,-14]]]
+};
+const GREEN=[[[-55,60],[-45,60],[-20,70],[-20,82],[-40,83],[-60,80],[-70,77],[-58,68]]];
+const PROJ=(lon,lat)=>[((lon+180)*800/360),((84-lat)*400/142)];
+const polyPath=ps=>ps.map(poly=>'M'+poly.map(p=>PROJ(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' L')+'Z').join(' ');
+const PIN={amer:[-62,-8],afr:[22,6],asia:[88,36],aus:[134,-26],nzp:[173,-44]};
+function worldSVG(){
+  let regs='';
+  REGIONS.forEach(r=>{
+    const open=regUnlocked(r.id),sps=spOf(r.id),got=sps.filter(s=>S.found[s.id]).length,done=got===sps.length;
+    const [px,py]=PROJ(PIN[r.id][0],PIN[r.id][1]);
+    const fill=open?r.col:'#cfc8b8';
+    regs+=`<g class="reg ${open?'':'lock'}" data-a="pickreg" data-v="${r.id}" tabindex="0" role="button" aria-label="${esc(r.n)}, ${open?got+' of '+sps.length+' spotted':'locked'}">
+    <path d="${polyPath(GEO[r.id])}" fill="${fill}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <g transform="translate(${px.toFixed(0)} ${py.toFixed(0)})"><circle r="22" fill="#fff" stroke="${open?'#3b2418':'#8b8374'}" stroke-width="2.5"/><text text-anchor="middle" y="6" font-size="${open?18:19}">${open?(done?'✅':r.e):'🔒'}</text>
+    <text text-anchor="middle" y="40" font-size="14" fill="#3b2418" stroke="#fff" stroke-width="3.5" paint-order="stroke">${open?got+'/'+sps.length:'need '+r.need}</text></g></g>`;
+  });
+  return `<svg class="worldmap" viewBox="0 0 800 400" role="group" aria-label="World map of parrot regions">
+  <path d="${polyPath(GREEN)}" fill="#e3ddcc" stroke="#fff" stroke-width="2"/>${regs}</svg>`;
+}
+UI.pickreg=(el,id)=>{
+  if(!regUnlocked(id)){toast(`🔒 Spot ${REG_BY[id].need-foundCount()} more parrot${REG_BY[id].need-foundCount()===1?'':'s'} to unlock ${REG_BY[id].n}.`);return}
+  mapSel=id;RENDER.map();window.scrollTo({top:0});
+};
+let mapSel=null,enc=null,rep=null;
+RENDER.map=function(){
+  if(!S){go('start');return}
+  const el=$('#v-map');
+  if(enc)return renderEnc(el);
+  if(rep)return renderRep(el);
+  if(mapSel)return renderRegion(el);
+  renderWorld(el);
+};
+function renderWorld(el){
+  const n=foundCount(),pct=Math.round(n/SPECIES.length*100);
+  el.innerHTML=`<h2>🗺️ Expedition</h2>
+  <div class="card tint"><b>${esc(S.name)}</b>, you have spotted <b>${n}</b> of ${SPECIES.length} parrots.<div class="bar big" style="margin-top:6px"><i style="width:${pct}%;background:var(--leaf)"></i></div>
+  <p class="hint" style="margin:6px 0 0">Tap a region on the map. New regions unlock as you spot more parrots.</p></div>
+  ${worldSVG()}
+  <div class="regcards" style="margin-top:12px">${REGIONS.map(r=>{
+    const open=regUnlocked(r.id),sps=spOf(r.id),got=sps.filter(s=>S.found[s.id]).length;
+    return `<button class="rcard ${open?'':'lock'}" data-a="pickreg" data-v="${r.id}"><span class="re">${open?r.e:'🔒'}</span><span class="grow"><b>${esc(r.n)}</b><br><span class="hint">${open?got+' of '+sps.length+' parrots spotted':'Spot '+(r.need-foundCount())+' more parrots to unlock'}</span></span>${S.reg[r.id]===2?'<span title="Gold stamp" style="font-size:26px">🥇</span>':S.reg[r.id]?'<span title="Stamp" style="font-size:26px">✅</span>':''}</button>`}).join('')}</div>`;
+}
+function renderRegion(el){
+  const r=REG_BY[mapSel],sps=spOf(mapSel),got=sps.filter(s=>S.found[s.id]).length;
+  el.innerHTML=`<div class="row" style="margin:6px 0"><button class="btn alt sm" data-a="regback">◀ Map</button><h2 style="margin:0">${r.e} ${esc(r.n)}</h2></div>
+  <div class="card tint"><p style="margin:0">${esc(r.desc)}</p><p class="hint" style="margin:6px 0 0">${got} of ${sps.length} spotted${S.reg[mapSel]?' · Stamp earned!':''}</p></div>
+  <div class="spgrid">${sps.map(s=>{
+    const f=S.found[s.id];
+    return f?`<button class="spc ${f.x?'gold':''}" data-a="spOpen" data-v="${s.id}">${f.x?'<span class="badge2" title="Expert">🌟</span>':''}${pic(s,{perch:false})}<b>${esc(s.n)}</b>${stars(f.s)}</button>`
+    :`<button class="spc locked" data-a="spot" data-v="${s.id}"><span class="sil">${pic(s,{sil:true,perch:false})}</span><b>Mystery parrot</b><span class="hint">Tap to spot it</span></button>`}).join('')}</div>
+  ${got===sps.length?`<div class="card"><h3>📋 Region report</h3><p>${S.reg[mapSel]===2?'You earned the gold stamp! You can retake the report any time for practice.':'Answer 5 questions about this region. Get 4 right for the <b>gold stamp</b>.'}</p><button class="btn good" data-a="repStart">Take the report</button></div>`:''}`;
+}
+UI.regback=()=>{mapSel=null;RENDER.map();window.scrollTo({top:0})};
+
+/* ----- encounter ----- */
+UI.spot=(el,id)=>{startEnc(SP_BY[id])};
+function startEnc(sp){
+  const same=shuffle(SPECIES.filter(s=>s.reg===sp.reg&&s!==sp)).slice(0,2);
+  const other=shuffle(SPECIES.filter(s=>s.reg!==sp.reg)).slice(0,1);
+  enc={sp,clue:0,gone:[],res:null,opts:shuffle([sp].concat(same,other)),xAns:null,got:0,stamp:false,unlocked:[]};
+  RENDER.map();window.scrollTo({top:0});
+}
+function renderEnc(el){
+  const sp=enc.sp,h=HAB[sp.hab];
+  const known=enc.res===true;
+  el.innerHTML=`<div class="row" style="margin:6px 0"><button class="btn alt sm" data-a="encQuit">◀ ${esc(REG_BY[sp.reg].n)}</button><h2 style="margin:0">${known?'🎉 '+esc(sp.n):'🔭 Spot the parrot'}</h2></div>
+  ${sceneHTML(sp,{sil:!known,alt:false,cap:'📍 '+h.n})}
+  ${sp.clues.slice(0,enc.clue+1).map((c,k)=>`<div class="clue ${k===enc.clue&&enc.res===null?'new':''}"><b>Clue ${k+1}:</b> ${esc(c)}</div>`).join('')}
+  ${enc.res===null?`<p class="hint" style="margin:4px 0">Worth <b>${3-enc.clue}</b> ${3-enc.clue===1?'star':'stars'} right now. A wrong guess reveals the next clue.</p>
+    <div class="opts2">${enc.opts.map(o=>`<button class="opt" data-a="encGuess" data-v="${o.id}" ${enc.gone.includes(o.id)?'disabled style="opacity:.4"':''}>${esc(o.n)}</button>`).join('')}</div>`
+  :enc.res===false?`<div class="note warn"><b>It flew away!</b> You ran out of clues. It was the <b>${esc(sp.n)}</b>. Read the clues again and try once more.</div>
+    <div class="row c"><button class="btn" data-a="encRetry">Try again</button><button class="btn alt" data-a="encQuit">Back</button></div>`
+  :encDone()}`;
+}
+function encDone(){
+  const sp=enc.sp,f=S.found[sp.id];
+  let h=`<div class="note"><b>You spotted the ${esc(sp.n)}! ${stars(enc.got)}</b><br><span class="hint"><i>${esc(sp.sci)}</i></span></div>`;
+  h+=`<div class="statrow"><div class="stat"><b>Size</b>${esc(sp.size)}</div><div class="stat"><b>Lives</b>${esc(REG_BY[sp.reg].n)}</div><div class="stat"><b>Eats</b>${esc(sp.diet)}</div><div class="stat"><b>Status</b>${stChip(sp)}</div></div>`;
+  h+=`<div class="card"><h3>Field notes</h3><ul class="facts">${sp.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  if(enc.unlocked.length)h+=`<div class="note sun"><b>🗺️ New region unlocked:</b> ${enc.unlocked.map(r=>esc(r.n)).join(', ')}!</div>`;
+  if(enc.stamp)h+=`<div class="note sun"><b>🛂 Passport stamp!</b> You have spotted every parrot in ${esc(REG_BY[sp.reg].n)}. +20 🪶</div>`;
+  if(!f.x){
+    const q=sp.q;
+    if(enc.xAns===null)h+=`<div class="card"><h3>🌟 Expert question</h3><p>${esc(q.q)}</p>${shuffle(q.a).map(o=>`<button class="opt" data-a="encX" data-v="${esc(o)}">${esc(o)}</button>`).join('')}<p class="hint">Get it right for a gold star on your guide card, plus 6 🪶.</p></div>`;
+    else h+=`<div class="note ${enc.xAns===q.a[0]?'':'warn'}"><b>${enc.xAns===q.a[0]?'Correct! Gold star earned. 🌟':'Not quite. The answer is "'+esc(q.a[0])+'".'}</b> ${esc(q.x)}</div>`;
+  }
+  const nxt=spOf(sp.reg).find(s=>!S.found[s.id]);
+  h+=`<div class="row c" style="margin-top:8px">${nxt?`<button class="btn" data-a="encNext" data-v="${nxt.id}">Next parrot ▶</button>`:''}<button class="btn alt" data-a="encQuit">Back to region</button></div>`;
+  return h;
+}
+UI.encGuess=(el,id)=>{
+  if(!enc||enc.res!==null)return;
+  const sp=enc.sp;
+  if(id===sp.id){
+    const stars3=3-enc.clue,before=foundCount();
+    enc.res=true;enc.got=stars3;sfx.good();
+    const first=!S.found[sp.id];
+    if(first){S.found[sp.id]={s:stars3,x:false};S.cnt.spots++;gain(stars3*4+2,stars3*5+3)}
+    else{S.found[sp.id].s=Math.max(S.found[sp.id].s,stars3)}
+    if(stars3===3)S.cnt.perfect++;
+    addNotes(sp);
+    const after=foundCount();
+    enc.unlocked=REGIONS.filter(r=>r.need>before&&r.need<=after);
+    if(spOf(sp.reg).every(s=>S.found[s.id])&&!S.reg[sp.reg]){S.reg[sp.reg]=1;enc.stamp=true;gain(20,30)}
+    afterChange();
+  }else{
+    enc.gone.push(id);sfx.bad();
+    if(enc.clue>=2)enc.res=false;else enc.clue++;
+  }
+  RENDER.map();
+};
+function addNotes(sp){
+  let n=0;sp.facts.forEach((f,i)=>{const k='sp_'+sp.id+i;if(!S.journal[k]){S.journal[k]=sp.n+': '+f;n++}});
+  if(n)toast('📖 '+n+' new field notes saved!',2200);
+}
+UI.encX=(el,v)=>{
+  if(!enc||enc.xAns!==null)return;
+  enc.xAns=v;const ok=v===enc.sp.q.a[0];
+  if(ok){S.found[enc.sp.id].x=true;gain(6,8);sfx.win()}else sfx.bad();
+  afterChange();RENDER.map();
+};
+UI.encRetry=()=>startEnc(enc.sp);
+UI.encNext=(el,id)=>startEnc(SP_BY[id]);
+UI.encQuit=()=>{enc=null;RENDER.map();window.scrollTo({top:0})};
+
+/* ----- region report ----- */
+UI.repStart=()=>{
+  const qs=shuffle(spOf(mapSel)).slice(0,5).map(s=>Object.assign({sp:s},s.q,{a:s.q.a.slice(),opts:shuffle(s.q.a)}));
+  rep={qs,i:0,score:0,ans:null,reg:mapSel};RENDER.map();window.scrollTo({top:0});
+};
+function renderRep(el){
+  const r=REG_BY[rep.reg];
+  if(rep.i>=rep.qs.length){
+    const win=rep.score>=4;
+    return el.innerHTML=`<div class="card center"><div style="font-size:54px">${win?'🥇':'📋'}</div><h2>${rep.score} / ${rep.qs.length}</h2><p>${win?'Gold stamp earned for '+esc(r.n)+'!':'So close. Review the species and try again.'}</p>
+    <div class="row c"><button class="btn" data-a="repStart">Try again</button><button class="btn alt" data-a="repQuit">Back to region</button></div></div>`;
+  }
+  const q=rep.qs[rep.i];
+  el.innerHTML=`<div class="card"><div class="qbar"><i style="width:${rep.i/rep.qs.length*100}%"></i></div><p class="hint">${esc(r.n)} report · Question ${rep.i+1} of ${rep.qs.length}</p>
+  <div class="row" style="flex-wrap:nowrap"><div style="width:70px;flex:none">${pic(q.sp,{perch:false})}</div><h3 style="color:var(--ink);margin:0">${esc(q.q)}</h3></div>
+  ${q.opts.map(o=>`<button class="opt ${rep.ans!==null?(o===q.a[0]?'right':o===rep.ans?'wrong':''):''}" data-a="repAns" data-v="${esc(o)}" ${rep.ans!==null?'disabled':''}>${esc(o)}</button>`).join('')}
+  ${rep.ans!==null?`<div class="note ${rep.ans===q.a[0]?'':'warn'}"><b>${rep.ans===q.a[0]?'Correct!':'Not quite.'}</b> ${esc(q.x)}</div><div class="center"><button class="btn" data-a="repNext">${rep.i+1>=rep.qs.length?'See result':'Next ▶'}</button></div>`:''}</div>`;
+}
+UI.repAns=(el,v)=>{
+  if(!rep||rep.ans!==null)return;
+  const q=rep.qs[rep.i];rep.ans=v;
+  if(v===q.a[0]){rep.score++;sfx.good()}else sfx.bad();
+  RENDER.map();
+};
+UI.repNext=()=>{
+  rep.i++;rep.ans=null;
+  if(rep.i>=rep.qs.length){
+    if(rep.score>=4){
+      if(S.reg[rep.reg]!==2){S.reg[rep.reg]=2;gain(15,25)}
+      sfx.win();afterChange();
+    }else gain(3,4);
+  }
+  RENDER.map();window.scrollTo({top:0});
+};
+UI.repQuit=()=>{rep=null;RENDER.map();window.scrollTo({top:0})};
+
+/* ================= GAMES HUB ================= */
+const GAMES=[
+  {id:'flight',e:'🪽',n:'Flyway Run',d:'Fly as any parrot you have spotted. Collect its favourite food and dodge hawks.',need:1,hi:()=>S.hi.flight?'Best: '+S.hi.flight+' pts':'New!'},
+  {id:'mapmaster',e:'🧭',n:'Map Master',d:'60 seconds. Tap the region each parrot comes from.',need:6,hi:()=>S.hi.mapmaster?'Best: '+S.hi.mapmaster+' pts':'New!'},
+  {id:'design',e:'🛠️',n:'Design-a-Parrot',d:'Choose beaks, colours and habits to survive in tricky places.',need:3,hi:()=>doneCount(S.cnt.designDone)+' / '+SCENARIOS.length+' designs'},
+  {id:'rescue',e:'🛟',n:'Rescue Mission',d:'Run a 10-year conservation program for a threatened parrot.',need:8,hi:()=>doneCount(S.cnt.rescued)+' / '+RESCUES.length+' rescued'},
+  {id:'match',e:'🃏',n:'Feather Match',d:'Flip cards to match parrots with names, homes and foods.',need:4,hi:()=>S.hi.match?'Best level: '+S.hi.match:'New!'},
+  {id:'showdown',e:'⚖️',n:'Showdown',d:'Which parrot is longer? Which is more in danger? Keep your streak alive.',need:2,hi:()=>S.hi.showdown?'Best streak: '+S.hi.showdown:'New!'}
+];
+const doneCount=o=>Object.keys(o||{}).length;
+const GM={};
+let gameCur=null;
+RENDER.games=function(){
+  if(!S){go('start');return}
+  const el=$('#v-games');
+  if(!gameCur){
+    const n=foundCount();
+    el.innerHTML=`<h2>🎮 Games</h2><p class="hint">Play to earn feathers 🪶 and XP. Spot more parrots in the Expedition to unlock more games.</p>
+    <div class="gcards">${GAMES.map(g=>{
+      const lock=n<g.need;
+      return `<button class="gcard" ${lock?'style="opacity:.6"':''} data-a="playgame" data-v="${g.id}"><span class="ge">${lock?'🔒':g.e}</span><b>${g.n}</b><small>${g.d}</small><span class="chip">${lock?'Spot '+(g.need-n)+' more parrot'+(g.need-n===1?'':'s'):g.hi()}</span></button>`}).join('')}</div>`;
+  }else{
+    const g=GAMES.find(x=>x.id===gameCur);
+    el.innerHTML=`<div class="row" style="margin:6px 0"><button class="btn alt sm" data-a="backgames">◀ Games</button><h2 style="margin:0">${g.e} ${g.n}</h2></div><div id="gameHost"></div>`;
+    GM[gameCur].open($('#gameHost'));
+  }
+};
+function leaveGame(){if(gameCur&&GM[gameCur]&&GM[gameCur].close)GM[gameCur].close()}
+UI.playgame=(el,id)=>{
+  const g=GAMES.find(x=>x.id===id);
+  if(foundCount()<g.need){toast(`🔒 Spot ${g.need-foundCount()} more parrot${g.need-foundCount()===1?'':'s'} in the Expedition to unlock ${g.n}.`);return}
+  leaveGame();gameCur=id;RENDER.games();window.scrollTo({top:0});
+};
+UI.backgames=()=>{leaveGame();gameCur=null;RENDER.games()};
+RENDER.leaveGames=()=>{leaveGame();gameCur=null};
+function reward(fe,xp){gain(fe,xp);afterChange()}
+
+/* ================= MAP MASTER ================= */
+const ALSO={ringneck:['afr'],palm:['aus'],sulphur:['nzp'],eclectus:['aus'],pinkcock:[],scarlet:[]};
+const homeRegs=s=>[s.reg].concat(ALSO[s.id]||[]);
+GM.mapmaster=(function(){
+  let host,g=null,tm=0;
+  function open(h){host=h;g=null;menu()}
+  function close(){clearInterval(tm);tm=0;g=null}
+  function menu(){
+    host.innerHTML=`<div class="card"><h3>Where in the world?</h3><p>A parrot appears. Tap the region where it lives, as fast as you can. You have <b>60 seconds</b>. Streaks give bonus points. A wrong answer costs 3 seconds.</p>
+    <p class="hint">You will be asked about the ${foundCount()} parrots you have spotted so far.</p><button class="btn good" data-a="mmGo">Start</button></div>`;
+  }
+  UI.mmGo=()=>{
+    g={pool:shuffle(foundSpecies()),i:0,score:0,streak:0,best:0,t:60,right:0,wrong:0,ans:null,hist:[]};
+    clearInterval(tm);tm=setInterval(()=>{if(!g||g.ans)return;g.t-=.1;const b=$('#mmT');if(b)b.style.width=Math.max(0,g.t/60*100)+'%';if(g.t<=0)finish()},100);
+    q();
+  };
+  function cur(){return g.pool[g.i%g.pool.length]}
+  function q(){
+    const sp=cur();
+    host.innerHTML=`<div class="mm"><div class="row" style="justify-content:space-between"><span class="chip">⭐ ${g.score}</span><span class="chip">🔥 ${g.streak}</span></div>
+    <div class="timer" style="margin:6px 0"><i id="mmT" style="width:${Math.max(0,g.t/60*100)}%"></i></div>
+    <div class="mmq">${pic(sp,{perch:false})}<div><b style="font-size:19px;font-family:'Shantell Sans',Verdana,serif">${esc(sp.n)}</b><br><span class="hint">Where does it live?</span></div></div>
+    <div class="opts2">${REGIONS.map(r=>`<button class="opt" data-a="mmAns" data-v="${r.id}">${r.e} ${esc(r.short)}</button>`).join('')}</div></div>`;
+  }
+  UI.mmAns=(el,id)=>{
+    if(!g||g.ans)return;
+    const sp=cur(),ok=homeRegs(sp).includes(id);
+    g.ans=true;
+    if(ok){g.right++;g.streak++;g.best=Math.max(g.best,g.streak);g.score+=10+Math.min(g.streak-1,5)*2;sfx.coin()}
+    else{g.wrong++;g.streak=0;g.t-=3;sfx.bad();g.hist.push(sp)}
+    el.classList.add(ok?'right':'wrong');
+    if(!ok){const c=$(`[data-a=mmAns][data-v="${sp.reg}"]`);if(c)c.classList.add('right')}
+    $$('[data-a=mmAns]').forEach(b=>b.disabled=true);
+    setTimeout(()=>{if(!g)return;g.ans=null;g.i++;if(g.t<=0)finish();else q()},ok?250:900);
+  };
+  function finish(){
+    clearInterval(tm);tm=0;
+    const sc=g.score,fe=Math.min(40,Math.floor(sc/12)),xp=6+Math.floor(sc/10);
+    const nb=sc>S.hi.mapmaster;if(nb)S.hi.mapmaster=sc;S.cnt.mmBest=Math.max(S.cnt.mmBest,g.best);
+    reward(fe,xp);sfx.win();
+    const miss=[...new Set(g.hist)].slice(0,5);
+    host.innerHTML=`<div class="card center"><div style="font-size:50px">🧭</div><h2>${sc} points</h2><p>${g.right} right · ${g.wrong} wrong · best streak ${g.best}${nb?' 🏆 New best!':''}</p><p>+${fe} 🪶 · +${xp} XP</p>
+    ${miss.length?`<div class="note"><b>Review:</b> ${miss.map(s=>`${esc(s.n)} → ${esc(REG_BY[s.reg].n)}`).join('; ')}</div>`:''}
+    <div class="row c"><button class="btn" data-a="mmGo">Play again</button><button class="btn alt" data-a="backgames">Back</button></div></div>`;
+    g=null;
+  }
+  return {open,close,st:()=>g};
+})();
+
+/* ================= FEATHER MATCH ================= */
+GM.match=(function(){
+  let host,g=null,lock=false;
+  const LV=[{n:'Level 1',pairs:4,d:'Match each parrot with its name.',need:4},{n:'Level 2',pairs:6,d:'Match each parrot with its home region.',need:6},{n:'Level 3',pairs:8,d:'Match each name with what it eats.',need:8}];
+  function open(h){host=h;g=null;menu()}
+  function close(){g=null}
+  function menu(){
+    const n=foundCount();
+    host.innerHTML=`<div class="card"><h3>Pick a level</h3>${LV.map((l,i)=>`<button class="opt" data-a="mtGo" data-v="${i}" ${n<l.need?'disabled style="opacity:.5"':''}><b>${l.n}</b> · ${l.pairs} pairs<br><span class="hint">${l.d}${n<l.need?' (Spot '+(l.need-n)+' more parrots)':''}</span></button>`).join('')}</div>`;
+  }
+  UI.mtGo=(el,i)=>{
+    i=+i;const l=LV[i];
+    const pool=shuffle(foundSpecies()).slice(0,l.pairs);
+    const cards=[];
+    pool.forEach(sp=>{
+      cards.push({id:sp.id,k:'a',t:i===2?'name':'pic'});
+      cards.push({id:sp.id,k:'b',t:i===0?'name':i===1?'reg':'diet'});
+    });
+    g={lv:i,cards:shuffle(cards).map((c,j)=>Object.assign(c,{j,up:false,ok:false})),first:null,moves:0,matched:0,pairs:l.pairs};
+    lock=false;draw();
+  };
+  function face(c){
+    const sp=SP_BY[c.id];
+    if(c.t==='pic')return `<span class="tile">${parrotSVG(sp.art,{perch:false,label:sp.n})}</span>`;
+    if(c.t==='name')return esc(sp.n);
+    if(c.t==='reg')return `${REG_BY[sp.reg].e}<br>${esc(REG_BY[sp.reg].short)}`;
+    return `<span style="font-size:26px">${sp.food}</span>${esc(sp.diet.length>34?sp.diet.slice(0,32)+'…':sp.diet)}`;
+  }
+  function draw(){
+    host.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="chip">Moves ${g.moves}</span><span class="chip">Pairs ${g.matched} / ${g.pairs}</span></div>
+    <div class="mgrid">${g.cards.map(c=>`<button class="mc ${c.up||c.ok?'up':''} ${c.ok?'ok':''}" data-a="mtFlip" data-v="${c.j}" aria-label="${c.up||c.ok?esc(SP_BY[c.id].n):'Hidden card'}">${c.up||c.ok?face(c):'🪶'}</button>`).join('')}</div>`;
+  }
+  UI.mtFlip=(el,j)=>{
+    if(!g||lock)return;
+    const c=g.cards[+j];if(c.up||c.ok)return;
+    c.up=true;sfx.coin();
+    if(!g.first){g.first=c;draw();return}
+    const a=g.first;g.first=null;g.moves++;
+    if(a.id===c.id&&a.k!==c.k){
+      a.ok=c.ok=true;a.up=c.up=false;g.matched++;sfx.good();draw();
+      if(g.matched===g.pairs)setTimeout(finish,500);
+    }else{
+      draw();lock=true;sfx.bad();
+      setTimeout(()=>{if(!g)return;a.up=c.up=false;lock=false;draw()},950);
+    }
+  };
+  function finish(){
+    const par=g.pairs,rating=g.moves<=par+2?3:g.moves<=par*2?2:1;
+    const fe=par*2+rating*3,xp=8+par*2;
+    S.hi.match=Math.max(S.hi.match,g.lv+1);S.cnt.matchWins++;reward(fe,xp);sfx.win();
+    host.innerHTML=`<div class="card center"><div style="font-size:50px">🃏</div><h2>All matched!</h2><p>${g.moves} moves ${stars(rating)}</p><p>+${fe} 🪶 · +${xp} XP</p>
+    <div class="row c"><button class="btn" data-a="mtGo" data-v="${g.lv}">Play again</button><button class="btn alt" data-a="mtMenu">Levels</button></div></div>`;
+    g=null;
+  }
+  UI.mtMenu=()=>menu();
+  return {open,close,st:()=>g};
+})();
+
+/* ================= SHOWDOWN ================= */
+GM.showdown=(function(){
+  let host,g=null;
+  const RISK={LC:0,NT:1,VU:2,EN:3,CR:4,EW:5,EX:6};
+  function open(h){host=h;g=null;menu()}
+  function close(){g=null}
+  function menu(){
+    host.innerHTML=`<div class="card"><h3>Pick a showdown</h3>
+    <button class="opt" data-a="sdGo" data-v="len">📏 <b>Size Showdown</b><br><span class="hint">Which parrot is longer, head to tail tip?</span></button>
+    <button class="opt" data-a="sdGo" data-v="risk">🚨 <b>Risk Rank</b><br><span class="hint">Which parrot is in more danger of extinction?</span></button>
+    <p class="hint">Streak game. One wrong answer ends the run. Best streak: ${S.hi.showdown}</p></div>`;
+  }
+  UI.sdGo=(el,m)=>{g={m,streak:0,pair:null,ans:null,seen:{}};next()};
+  function next(){
+    let a,b,tries=0;
+    do{a=rand(SPECIES);b=rand(SPECIES);tries++}
+    while((a===b||(g.m==='len'?Math.abs(a.len-b.len)<4:RISK[a.st]===RISK[b.st]))&&tries<500);
+    g.pair=[a,b];g.ans=null;draw();
+  }
+  function val(s){return g.m==='len'?s.len:RISK[s.st]}
+  function draw(){
+    const [a,b]=g.pair,rev=g.ans!==null,len=g.m==='len';
+    host.innerHTML=`<div class="row" style="justify-content:space-between"><span class="chip">🔥 Streak ${g.streak}</span><span class="chip">${len?'📏 Longer?':'🚨 More in danger?'}</span></div>
+    <div class="vs" style="margin-top:8px">${[a,b].map((s,i)=>`<button class="vsc" data-a="sdPick" data-v="${i}" ${rev?'disabled':''} style="${rev&&((val(s)>=val(g.pair[1-i]))?'border-color:var(--good);background:#eaf7ef':'border-color:var(--bad);background:#fdeceb')}">
+      ${pic(s,{perch:false})}<b>${esc(s.n)}</b>${rev?(len?`<div class="big">${s.len} cm</div>`:`<div style="margin-top:4px">${stChip(s)}</div>`):'<div class="big">?</div>'}</button>`).join('')}</div>
+    ${rev?`<div class="note ${g.ok?'':'warn'}"><b>${g.ok?'Correct!':'Not this time.'}</b> ${g.ok?'':'Final streak: '+g.streak+'.'}</div><div class="row c">${g.ok?'<button class="btn" data-a="sdNext">Next ▶</button>':'<button class="btn" data-a="sdGo" data-v="'+g.m+'">Play again</button><button class="btn alt" data-a="sdMenu">Menu</button>'}</div>`:''}`;
+  }
+  UI.sdPick=(el,i)=>{
+    if(!g||g.ans!==null)return;i=+i;
+    const [a,b]=g.pair,pick=g.pair[i],oth=g.pair[1-i];
+    g.ans=i;g.ok=val(pick)>val(oth);
+    if(g.ok){g.streak++;sfx.good()}
+    else{
+      sfx.bad();
+      const sc=g.streak,fe=Math.min(30,sc*2),xp=3+sc*2;
+      if(sc>S.hi.showdown)S.hi.showdown=sc;
+      reward(fe,xp);
+      if(fe)toast('+'+fe+' 🪶 for a streak of '+sc);
+    }
+    draw();
+  };
+  UI.sdNext=()=>next();
+  UI.sdMenu=()=>menu();
+  return {open,close,st:()=>g};
+})();
+
+/* ================= DESIGN-A-PARROT ================= */
+GM.design=(function(){
+  let host,g=null;
+  function open(h){host=h;g=null;menu()}
+  function close(){g=null}
+  function menu(){
+    host.innerHTML=`<p class="hint">Evolution shapes parrots to fit where they live. Read the challenge, then choose the traits that will help your parrot survive. At the end, find out which real parrot solved the same puzzle.</p>
+    <div class="gcards">${SCENARIOS.map(s=>{const d=S.cnt.designDone[s.id];
+      return `<button class="gcard" data-a="dsGo" data-v="${s.id}"><span class="ge">${s.e}</span><b>${esc(s.n)}</b><span class="chip">${d==null?'New!':d+' / 3'}</span></button>`}).join('')}</div>`;
+  }
+  UI.dsGo=(el,id)=>{
+    const sc=SCENARIOS.find(x=>x.id===id);
+    g={sc,i:0,score:0,ans:null,picks:[],steps:sc.steps.map(st=>Object.assign({},st,{opts:shuffle(st.a)}))};
+    draw();window.scrollTo({top:0});
+  };
+  function draw(){
+    const sc=g.sc;
+    if(g.i>=g.steps.length)return done();
+    const st=g.steps[g.i];
+    host.innerHTML=`<div class="card"><div class="qbar"><i style="width:${g.i/g.steps.length*100}%"></i></div>
+    <h3>${sc.e} ${esc(sc.n)}</h3><p>${esc(sc.intro)}</p>
+    ${g.picks.length?`<div class="dsg">${g.picks.map(p=>`<span class="chip">${p.ok?'✅':'✖'} ${esc(p.t)}</span>`).join('')}</div>`:''}
+    <p><b>${esc(st.ask)}</b></p>
+    ${st.opts.map(o=>`<button class="opt ${g.ans!==null?(o===st.a[0]?'right':o===g.ans?'wrong':''):''}" data-a="dsAns" data-v="${esc(o)}" ${g.ans!==null?'disabled':''}>${esc(o)}</button>`).join('')}
+    ${g.ans!==null?`<div class="note ${g.ans===st.a[0]?'':'warn'}"><b>${g.ans===st.a[0]?'Good design!':'Not the best choice.'}</b> ${esc(st.why)}</div><div class="center"><button class="btn" data-a="dsNext">${g.i+1>=g.steps.length?'Reveal the real parrot':'Next ▶'}</button></div>`:''}</div>`;
+  }
+  UI.dsAns=(el,v)=>{
+    if(!g||g.ans!==null)return;
+    const st=g.steps[g.i],ok=v===st.a[0];
+    g.ans=v;if(ok){g.score++;sfx.good()}else sfx.bad();
+    g.picks.push({ok,t:v.length>34?v.slice(0,32)+'…':v});draw();
+  };
+  UI.dsNext=()=>{g.i++;g.ans=null;draw()};
+  function done(){
+    const sp=SP_BY[g.sc.reveal],sc=g.score,prev=S.cnt.designDone[g.sc.id];
+    const fe=sc*3+(sc===3?6:0),xp=4+sc*3;
+    S.cnt.designDone[g.sc.id]=Math.max(prev||0,sc);
+    reward(fe,xp);sfx.win();
+    learn('ds_'+sp.id,`${sp.n}: ${sp.adapt}`);
+    host.innerHTML=`<div class="card center"><h2>${sc===3?'🌟 Perfect design!':sc>=2?'✅ Design approved':'🧪 Design needs work'}</h2>
+    <p>You got <b>${sc} of 3</b> traits right.</p><p>Your design matches the real <b>${esc(sp.n)}</b>:</p>
+    <div style="width:200px;margin:0 auto">${pic(sp)}</div><p class="hint"><i>${esc(sp.adapt)}</i></p><p>+${fe} 🪶 · +${xp} XP</p>
+    <div class="row c"><button class="btn" data-a="dsGo" data-v="${g.sc.id}">Try again</button><button class="btn alt" data-a="dsMenu">More challenges</button></div></div>`;
+  }
+  UI.dsMenu=()=>menu();
+  return {open,close,st:()=>g};
+})();
+
+/* ================= FLYWAY RUN ================= */
+const BIOME={
+  aus:{sky:['#4f9fe0','#ffdca3','#ffb36b'],h1:'#a77d9e',h2:'#d98d5b',gr:'#b5532b',gt:'#8f3f1f',bush:'#5a7d3a',bush2:'#7ea04e',obs:'dust',name:'the Australian outback'},
+  nzp:{sky:['#6cb6ea','#d5f0ee','#a7dcc0'],h1:'#7aa497',h2:'#4f8f6a',gr:'#3e7a4a',gt:'#2f5f3a',bush:'#2d6e46',bush2:'#4f9a62',obs:'spire',name:'New Zealand and New Guinea'},
+  amer:{sky:['#3f98d8','#c6f0d0','#7fcf8a'],h1:'#5b9a86',h2:'#2f7f55',gr:'#2d6a3f',gt:'#1f4f2d',bush:'#1f6a3a',bush2:'#3f9a52',obs:'spire',name:'the Americas'},
+  afr:{sky:['#5aa3dc','#ffe3a8','#f0b55a'],h1:'#c9946a',h2:'#a8693a',gr:'#8a5a2b',gt:'#6a4320',bush:'#7a8a3a',bush2:'#a0aa4e',obs:'spire',name:'Africa and Madagascar'},
+  asia:{sky:['#6fb5ea','#f2e0f5','#d9b3e6'],h1:'#9f8bc8',h2:'#7f6ab0',gr:'#4f6f4a',gt:'#3a5a3a',bush:'#3f7a4a',bush2:'#5f9a5a',obs:'spire',name:'Asia'}
+};
+let flSel=null;
+GM.flight=(function(){
+  const W=720,H=380,GROUND=334;
+  let cv,ctx,raf=0,g=null,last=0,host,ovl,keyFn,visFn,sp=null,img=null,bio=null,imgReady=false;
+  const d2=(a,b,c,d)=>(a-c)*(a-c)+(b-d)*(b-d);
+  function reset(){g={mode:'ready',t:0,dist:0,items:0,hearts:3,thirst:100,y:150,vy:0,inv:0,gt:0,ents:[],sp:{item:.6,hawk:5,obs:8,water:5},flock:0,mile:0,banner:'',bannerT:0,wing:0,speed:240,why:''}}
+  function setSp(s){
+    sp=s;flSel=s.id;bio=BIOME[s.reg];imgReady=false;
+    img=new Image();img.onload=()=>{imgReady=true;draw()};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(parrotSVG(s.art,{perch:false,label:s.n}));
+  }
+  function open(h){
+    host=h;g=null;
+    const fs=foundSpecies();
+    setSp(SP_BY[flSel&&S.found[flSel]?flSel:fs[0].id]);
+    pickScreen();
+  }
+  function pickScreen(){
+    const fs=foundSpecies();
+    host.innerHTML=`<div class="card"><h3>Choose your flyer</h3><p class="hint">You can only pick parrots you have spotted. Each one collects its own food and flies over its own home.</p>
+    <div class="spgrid">${fs.map(s=>`<button class="spc ${s.id===sp.id?'gold':''}" data-a="flPick" data-v="${s.id}">${pic(s,{perch:false})}<b>${esc(s.n)}</b><span class="hint">${s.food}</span></button>`).join('')}</div>
+    <p style="margin-top:10px"><button class="btn good" data-a="flGo">Fly as ${esc(sp.n)}</button></p></div>`;
+  }
+  UI.flPick=(el,id)=>{setSp(SP_BY[id]);pickScreen()};
+  UI.flGo=()=>{
+    host.innerHTML=`<div class="gwrap"><canvas id="fCv" aria-label="Flight game canvas"></canvas><div class="govl" id="fOvl"></div></div>
+    <p class="hint">Tap, click, or press Space to flap. Collect ${sp.food}, catch 💧 water to stay hydrated, and dodge hawks and obstacles. <button class="btn alt sm" data-a="flChange">Change bird</button></p>`;
+    cv=$('#fCv');const dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*dpr;cv.height=H*dpr;ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    ovl=$('#fOvl');
+    keyFn=e=>{if(cur!=='games'||gameCur!=='flight')return;if(e.code==='Space'||e.code==='ArrowUp'||e.key==='w'){e.preventDefault();flap()}};
+    document.addEventListener('keydown',keyFn);
+    cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
+    visFn=()=>{if(document.hidden&&g&&g.mode==='play')pause()};
+    document.addEventListener('visibilitychange',visFn);
+    reset();showReady();draw();
+  };
+  UI.flChange=()=>{close();pickScreen()};
+  function close(){
+    cancelAnimationFrame(raf);raf=0;
+    if(keyFn)document.removeEventListener('keydown',keyFn);
+    if(visFn)document.removeEventListener('visibilitychange',visFn);
+    keyFn=visFn=null;g=null;ctx=null;
+  }
+  function showReady(){
+    ovl.hidden=false;ovl.innerHTML=`<div><h2>${esc(sp.n)} over ${esc(bio.name)}</h2><p>Fly far and learn about your parrot along the way. Tap to flap!</p>
+    <p>${sp.food} food = points &nbsp; 💧 water = stay alive<br>🦅 hawks and ⛰️ obstacles = ouch</p><button class="btn" data-a="flStart">Start flying</button></div>`;
+  }
+  UI.flStart=()=>{reset();g.mode='play';ovl.hidden=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+  UI.flAgain=UI.flStart;
+  function pause(){
+    if(!g||g.mode!=='play')return;g.mode='paused';cancelAnimationFrame(raf);
+    ovl.hidden=false;ovl.innerHTML='<div><h2>Paused</h2><button class="btn" data-a="flResume">Resume</button></div>';
+  }
+  UI.flResume=()=>{if(!g||g.mode!=='paused')return;g.mode='play';ovl.hidden=true;last=performance.now();raf=requestAnimationFrame(loop)};
+  function flap(){
+    if(!g)return;
+    if(g.mode==='ready'){UI.flStart();return}
+    if(g.mode!=='play')return;
+    g.vy=-340;g.wing=.35;tone(1500,.05,.03,false);
+  }
+  function loop(t){
+    if(!g||g.mode!=='play')return;
+    const dt=Math.min(.04,(t-last)/1000);last=t;
+    update(dt);draw();
+    if(g&&g.mode==='play')raf=requestAnimationFrame(loop);
+  }
+  function spawnItems(){
+    const n=5+Math.floor(Math.random()*3),by=90+Math.random()*(GROUND-210);
+    for(let i=0;i<n;i++)g.ents.push({type:'item',x:W+40+i*34,y:by-Math.sin(i/(n-1)*Math.PI)*46});
+  }
+  function milestone(i){
+    const f=sp.facts,adapt=sp.adapt;
+    return [[250,'250 m: '+f[0]],[500,'500 m: '+f[1]],[1000,'1,000 m: '+f[2]],[1500,'1,500 m: Adaptation: '+adapt],[2000,'2,000 m: Incredible! You flew like a true '+sp.n+'!']][i];
+  }
+  function update(dt){
+    const diff=Math.min(1,g.dist/1500);
+    g.t+=dt;g.wing=Math.max(0,g.wing-dt);
+    const speed=240+Math.min(g.dist*.06,200);g.speed=speed;
+    g.dist+=speed*dt/8;
+    g.vy=Math.min(g.vy+1100*dt,480);g.y+=g.vy*dt;
+    g.gt-=dt;
+    if(g.y<16){g.y=16;g.vy=Math.max(g.vy,0)}
+    if(g.y>GROUND-16){g.y=GROUND-16;g.vy=-190;if(g.gt<=0){g.thirst-=3;g.gt=.6}}
+    g.thirst-=4.2*dt;g.inv=Math.max(0,g.inv-dt);
+    g.sp.item-=dt;if(g.sp.item<=0){spawnItems();g.sp.item=1.7+Math.random()*1.3}
+    g.sp.water-=dt;if(g.sp.water<=0){g.ents.push({type:'water',x:W+40,y:90+Math.random()*(GROUND-200)});g.sp.water=7+Math.random()*3}
+    g.sp.hawk-=dt;
+    if(g.dist>80&&g.sp.hawk<=0){
+      const y0=70+Math.random()*(GROUND-160);
+      g.ents.push({type:'hawk',x:W+50,y0,y:y0,v:120+80*diff,warn:.9,ph:Math.random()*6,amp:22+Math.random()*16});
+      g.sp.hawk=Math.max(1.8,4.6-2.4*diff)+Math.random()*1.2;
+    }
+    g.sp.obs-=dt;
+    if(g.dist>220&&g.sp.obs<=0){g.ents.push({type:'obs',x:W+40,h:110+Math.random()*70});g.sp.obs=Math.max(3,6.5-2.5*diff)+Math.random()*2}
+    for(const e of g.ents){
+      if(e.type==='hawk'){if(e.warn>0){e.warn-=dt;continue}e.x-=(speed+e.v)*dt;e.y=e.y0+Math.sin(g.t*3+e.ph)*e.amp}
+      else e.x-=speed*dt;
+    }
+    const bx=150,by=g.y;
+    for(const e of g.ents){
+      if(e.dead)continue;
+      if(e.type==='item'&&d2(bx,by,e.x,e.y)<28*28){e.dead=1;g.items++;sfx.coin()}
+      else if(e.type==='water'&&d2(bx,by,e.x,e.y)<32*32){e.dead=1;g.thirst=Math.min(100,g.thirst+42);g.flock=Math.min(6,g.flock+1);sfx.good()}
+      else if(e.type==='hawk'&&e.warn<=0&&g.inv<=0&&d2(bx,by,e.x,e.y)<30*30)hit(true);
+      else if(e.type==='obs'&&g.inv<=0&&Math.abs(bx-e.x)<(bio.obs==='dust'?24:20)&&by>GROUND-e.h+(bio.obs==='dust'?0:14))hit(false);
+    }
+    g.ents=g.ents.filter(e=>!e.dead&&e.x>-80);
+    if(g.mile<5&&g.dist>=milestone(g.mile)[0]){g.banner=milestone(g.mile)[1];g.bannerT=6;g.mile++}
+    g.bannerT=Math.max(0,g.bannerT-dt);
+    if(g.hearts<=0)over('A predator got too close!');
+    else if(g.thirst<=0)over('You ran out of water!');
+  }
+  function hit(hawk){g.hearts--;g.inv=1.6;sfx.bad();if(hawk)g.vy=-200}
+  function over(why){
+    g.mode='over';g.why=why;cancelAnimationFrame(raf);
+    const score=g.items*10+Math.floor(g.dist/5),fe=Math.min(60,Math.floor(score/25)),xp=8+Math.floor(score/40);
+    const nb=score>S.hi.flight;if(nb)S.hi.flight=score;
+    S.cnt.flightBest=Math.max(S.cnt.flightBest,Math.floor(g.dist));
+    reward(fe,xp);draw();
+    const fact=rand(sp.facts);
+    ovl.hidden=false;
+    ovl.innerHTML=`<div><h2>${esc(why)}</h2><p style="font-size:20px">${Math.floor(g.dist)} m · ${sp.food} ${g.items} · <b>${score} pts</b>${nb?' 🏆 New best!':''}</p>
+    <p>You earned <b>${fe} 🪶</b> and ${xp} XP.</p><p style="font-size:15px">💡 ${esc(fact)}</p>
+    <button class="btn" data-a="flAgain">Fly again</button><button class="btn alt" data-a="flChange">Change bird</button></div>`;
+  }
+  /* drawing */
+  function hills(off,color,base,amp,fq){
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);
+    for(let x=0;x<=W;x+=12){const u=x+off;ctx.lineTo(x,base-(Math.sin(u*fq)+Math.sin(u*fq*2.3+1.7)*.5)*amp)}
+    ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  }
+  function wrap(text,maxW){
+    const words=text.split(' '),lines=[];let c='';
+    words.forEach(w=>{const t=c?c+' '+w:w;if(ctx.measureText(t).width>maxW&&c){lines.push(c);c=w}else c=t});
+    lines.push(c);return lines;
+  }
+  function drawBird(x,y,tilt,size,alpha,flap){
+    if(!imgReady)return;
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(tilt);
+    const w=size,h=size*312/220;
+    ctx.drawImage(img,-w*.5,-h*.5+flap,w,h);
+    ctx.restore();
+  }
+  function draw(){
+    if(!ctx||!bio)return;
+    const sc=g?g.dist*8:0;
+    const gr=ctx.createLinearGradient(0,0,0,GROUND);gr.addColorStop(0,bio.sky[0]);gr.addColorStop(.62,bio.sky[1]);gr.addColorStop(1,bio.sky[2]);
+    ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,246,190,.35)';ctx.beginPath();ctx.arc(590,96,62,0,6.3);ctx.fill();
+    ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(590,96,38,0,6.3);ctx.fill();
+    hills(sc*.08,bio.h1,250,40,.004);
+    hills(sc*.25,bio.h2,300,24,.008);
+    ctx.fillStyle=bio.gr;ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.fillStyle=bio.gt;ctx.fillRect(0,GROUND,W,6);
+    for(let i=0;i<8;i++){
+      const x=(((i*140-sc)%(W+140))+W+140)%(W+140)-70;
+      ctx.fillStyle=bio.bush;ctx.beginPath();ctx.ellipse(x,GROUND-2,26,12,0,Math.PI,0);ctx.fill();
+      ctx.fillStyle=bio.bush2;ctx.beginPath();ctx.ellipse(x+12,GROUND-2,16,8,0,Math.PI,0);ctx.fill();
+    }
+    if(!g)return;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const e of g.ents){
+      if(e.type==='item'){
+        ctx.font='26px serif';ctx.fillText(sp.food,e.x,e.y);
+      }else if(e.type==='water'){
+        ctx.fillStyle='#3da9ff';ctx.beginPath();ctx.moveTo(e.x,e.y-16);ctx.quadraticCurveTo(e.x+15,e.y+4,e.x,e.y+14);ctx.quadraticCurveTo(e.x-15,e.y+4,e.x,e.y-16);ctx.fill();
+        ctx.fillStyle='#d9f0ff';ctx.beginPath();ctx.ellipse(e.x-4,e.y+2,3,5,.4,0,6.3);ctx.fill();
+      }else if(e.type==='hawk'){
+        if(e.warn>0){
+          const a=.5+.5*Math.sin(g.t*16);ctx.fillStyle=`rgba(214,69,69,${.5+a*.5})`;
+          ctx.beginPath();ctx.moveTo(W-34,e.y0-16);ctx.lineTo(W-12,e.y0+16);ctx.lineTo(W-56,e.y0+16);ctx.fill();
+          ctx.fillStyle='#fff';ctx.font='bold 20px Verdana';ctx.fillText('!',W-34,e.y0+6);
+        }else{
+          const f=Math.sin(g.t*11)*16;
+          ctx.fillStyle='#4a2f1d';ctx.beginPath();ctx.moveTo(e.x-4,e.y-2);ctx.lineTo(e.x+16,e.y-26-f);ctx.lineTo(e.x+30,e.y-2);ctx.fill();
+          ctx.beginPath();ctx.moveTo(e.x-4,e.y+2);ctx.lineTo(e.x+16,e.y+26+f);ctx.lineTo(e.x+30,e.y+2);ctx.fill();
+          ctx.fillStyle='#5a3b24';ctx.beginPath();ctx.ellipse(e.x+10,e.y,24,9,0,0,6.3);ctx.fill();
+          ctx.beginPath();ctx.arc(e.x-12,e.y-3,8,0,6.3);ctx.fill();
+          ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.moveTo(e.x-19,e.y-4);ctx.lineTo(e.x-28,e.y+1);ctx.lineTo(e.x-17,e.y+2);ctx.fill();
+          ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x-14,e.y-5,2,0,6.3);ctx.fill();
+          ctx.fillStyle='#000';ctx.beginPath();ctx.arc(e.x-14.5,e.y-5,1,0,6.3);ctx.fill();
+        }
+      }else if(e.type==='obs'){
+        if(bio.obs==='dust'){
+          for(let i=0;i<7;i++){
+            const yy=GROUND-i*e.h/7,w=8+i*5.5,xo=Math.sin(g.t*8+i)*7;
+            ctx.fillStyle=`rgba(168,116,72,${.62-i*.04})`;ctx.beginPath();ctx.ellipse(e.x+xo,yy,w,7,0,0,6.3);ctx.fill();
+          }
+        }else{
+          ctx.fillStyle=bio.h2;ctx.beginPath();ctx.moveTo(e.x-28,GROUND);ctx.lineTo(e.x,GROUND-e.h);ctx.lineTo(e.x+28,GROUND);ctx.fill();
+          ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(e.x,GROUND-e.h);ctx.lineTo(e.x+10,GROUND-e.h+32);ctx.lineTo(e.x-6,GROUND-e.h+30);ctx.fill();
+        }
+      }
+    }
+    const size=Math.max(58,Math.min(96,46+sp.len*.55));
+    for(let i=0;i<g.flock;i++)drawBird(112-i*30-(i%2)*8,g.y+22+((i%3)-1)*18,0,size*.55,.4,Math.sin(g.t*14+i)*2);
+    if(g.inv<=0||Math.floor(g.t*14)%2===0){
+      const bob=g.wing>0?Math.sin(g.t*40)*3:Math.sin(g.t*6)*1.5;
+      drawBird(150,g.y,Math.max(-.5,Math.min(.6,g.vy*.0014)),size,1,bob);
+    }
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='22px Verdana';
+    for(let i=0;i<3;i++){ctx.fillStyle=i<g.hearts?'#e63946':'rgba(0,0,0,.28)';ctx.fillText('♥',12+i*26,30)}
+    ctx.font='16px Verdana';ctx.fillStyle='#fff';ctx.fillText('💧',12,56);
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(38,44,120,14);
+    ctx.fillStyle=g.thirst>30?'#3da9ff':'#e63946';ctx.fillRect(38,44,Math.max(0,g.thirst)*1.2,14);
+    ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 18px Verdana';
+    ctx.fillText(Math.floor(g.dist)+' m   '+sp.food+' '+g.items,W-14,28);
+    if(g.bannerT>0){
+      ctx.font='bold 16px Verdana';ctx.textAlign='center';
+      const lines=wrap(g.banner,W-120),bh=lines.length*22+16;
+      ctx.fillStyle='rgba(30,20,60,.8)';ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(40,70,W-80,bh,14);else ctx.rect(40,70,W-80,bh);
+      ctx.fill();ctx.fillStyle='#fff';
+      lines.forEach((l,i)=>ctx.fillText(l,W/2,96+i*22));
+    }
+  }
+  return {open,close};
+})();
+
+/* ================= RESCUE MISSION ================= */
+const ACTS=[
+  {k:'pred',e:'🐱',n:'Control predators',d:'Trap or fence out cats, rats, stoats and other hunters'},
+  {k:'hab',e:'🌳',n:'Protect habitat',d:'Stop forest clearing, restore trees, manage fires'},
+  {k:'trap',e:'🚫',n:'Stop illegal trapping',d:'Rangers, patrols and laws against catching wild parrots'},
+  {k:'nest',e:'🥚',n:'Help nests and chicks',d:'Nest boxes, nest guards and rearing support'},
+  {k:'health',e:'🩺',n:'Health and food',d:'Treat disease and give extra food in lean years'}
+];
+const RESCUES=[
+ {id:'kakapo',sp:'kakapo',unit:'birds',start:250,goal:330,base:.12,mast:.3,
+  w:{pred:.3,hab:.02,trap:0,nest:.08,health:.12},
+  why:{pred:'Cats, rats and stoats hunt flightless birds at night.',nest:'Many eggs fail and chicks are hard to rear.',health:'Weak chicks and sickness can wipe out a year of breeding.'},
+  mastNote:'Kākāpō only breed when rimu trees fruit heavily. In a "mast year" the population can jump.',
+  real:'In real life, kākāpō were moved to predator-free islands. Rangers monitor every nest and feed the birds. The population grew from about 50 to around 325.'},
+ {id:'spix',sp:'spix',unit:'birds',start:25,goal:32,base:.22,mast:0,
+  w:{pred:.2,hab:.02,trap:.2,nest:.14,health:.02},
+  why:{pred:'Hawks and mammals will hunt newly released birds.',trap:'Smugglers could steal released macaws.',nest:'Birds need safe nest cavities in tall trees.',hab:'Their dry river forest has been cut down.',health:'Birds raised in human care need support to survive illness.'},
+  real:'In real life, Spix\'s macaws bred in human care were released in Brazil in 2022. Wild chicks hatched in 2023. A guard program and nest sites help the little flock.'},
+ {id:'philcock',sp:'philcock',unit:'birds',start:600,goal:900,base:.22,mast:0,
+  w:{pred:.01,hab:.16,trap:.28,nest:.1,health:.01},
+  why:{trap:'Poachers take chicks from nests for the cage-bird trade.',hab:'Lowland forest and mangroves are being cleared.',nest:'Nest holes are few, and poachers climb to them.'},
+  real:'In real life, a conservation group has guarded nests on Palawan since 2008, using nest wardens. At key sites the numbers grew from 23 in 1998 to over 250 by 2015.'},
+ {id:'grey',sp:'grey',unit:'index (100 = today)',start:100,goal:165,base:.22,mast:0,
+  w:{pred:.01,hab:.18,trap:.34,nest:.03,health:.03},
+  why:{trap:'Huge numbers are caught for the pet trade, and many die before reaching a market.',hab:'Rainforest is being logged and cleared.'},
+  real:'In real life, grey parrots were listed as Endangered in 2016 and given the strongest trade protection under CITES. Stopping the trade is the key.'},
+ {id:'cape',sp:'cape',unit:'birds',start:800,goal:1000,base:.2,mast:0,
+  w:{pred:.01,hab:.14,trap:.02,nest:.16,health:.16},
+  why:{hab:'Old yellowwood trees are logged.',nest:'Old trees with nest holes are rare.',health:'Beak and feather disease can sweep through a flock.'},
+  real:'In real life, volunteer counts rose from about 500 in 2000 to over 1,000, and nest boxes have helped. Beak and feather disease is still a threat.'},
+ {id:'hyacinth',sp:'hyacinth',unit:'birds',start:6500,goal:9000,base:.2,mast:0,
+  w:{pred:.01,hab:.18,trap:.18,nest:.12,health:.01},
+  why:{hab:'Cattle ranching, farms and dams change the Pantanal.',trap:'Poachers take birds for the pet trade.',nest:'Fires burn down old nest trees.'},
+  real:'In real life, hyacinth macaws recovered from about 3,000 in 1987 to around 6,500 by 2004 when trapping was controlled and nest sites were protected.'},
+ {id:'sunconure',sp:'sunconure',unit:'birds',start:2000,goal:3000,base:.22,mast:0,
+  w:{pred:.01,hab:.18,trap:.28,nest:.08,health:.01},
+  why:{trap:'Birds are caught for the pet trade.',hab:'Forest and savanna are being cleared.'},
+  real:'In real life, sun parakeets have declined by more than half in parts of Brazil, though a small population in Guyana is showing signs of recovery.'}
+];
+const R_BY=Object.fromEntries(RESCUES.map(r=>[r.id,r]));
+GM.rescue=(function(){
+  let host,g=null;
+  const POINTS=5,YEARS=10,K=.35;
+  const P=c=>1-Math.exp(-K*c);
+  function open(h){host=h;g=null;menu()}
+  function close(){g=null}
+  function menu(){
+    host.innerHTML=`<p class="hint">You lead a team protecting a threatened parrot for ten years. Each year you have <b>5 ranger points</b> to spend. Work out which threats are biggest. Your effort fades quickly if you stop, so keep it up!</p>
+    <div class="gcards">${RESCUES.map(r=>{const s=SP_BY[r.sp],d=S.cnt.rescued[r.id];
+      return `<button class="gcard" data-a="rsGo" data-v="${r.id}" ${S.found[s.id]?'':'style="opacity:.55"'}>${pic(s,{perch:false})}<b>${esc(s.n)}</b><span>${stChip(s)}</span><span class="chip" style="margin-top:4px">${d?stars(d):'New!'}</span></button>`}).join('')}</div>`;
+  }
+  UI.rsGo=(el,id)=>{
+    const r=R_BY[id];
+    g={r,year:0,pop:r.start,hist:[r.start],cum:{pred:1.5,hab:1.5,trap:1.5,nest:1.5,health:1.5},alloc:{pred:0,hab:0,trap:0,nest:0,health:0},log:[],phase:'brief',ev:null};
+    draw();window.scrollTo({top:0});
+  };
+  function sev(w){const n=w>=.25?4:w>=.15?3:w>=.08?2:w>=.03?1:0;return n?'●'.repeat(n)+'○'.repeat(4-n):'—'}
+  const used=()=>ACTS.reduce((a,x)=>a+g.alloc[x.k],0);
+  function draw(){
+    const r=g.r,sp=SP_BY[r.sp];
+    if(g.phase==='brief')return brief(r,sp);
+    if(g.phase==='end')return end(r,sp);
+    host.innerHTML=`<div class="card rescue"><div class="row" style="justify-content:space-between"><b>Year ${g.year+1} of ${YEARS}</b><span class="chip">${esc(sp.n)}: ${fmt(g.pop)} ${r.unit.split(' ')[0]}</span></div>
+    ${chart()}
+    ${g.ev?`<div class="note ${g.ev.bad?'warn':'sun'}"><b>Last year: ${g.ev.t}</b> ${esc(g.ev.x)}</div>`:''}
+    <h3>Spend your ranger points: <span class="chip">${POINTS-used()} left</span></h3>
+    ${ACTS.map(a=>{const w=r.w[a.k];return `<div class="alloc"><div class="nm">${a.e} <b>${a.n}</b><small>${esc(w<.03?'Not a big problem for this species.':(r.why[a.k]||a.d))}</small><small>Threat: ${sev(w)} · Protection: ${Math.round(P(g.cum[a.k])*100)}%</small></div>
+      <button data-a="rsAl" data-v="${a.k}:-1" ${g.alloc[a.k]<=0?'disabled':''} aria-label="Less ${a.n}">−</button><span class="v">${g.alloc[a.k]}</span><button data-a="rsAl" data-v="${a.k}:1" ${used()>=POINTS?'disabled':''} aria-label="More ${a.n}">+</button></div>`}).join('')}
+    <p style="margin-top:10px"><button class="btn good" data-a="rsYear">${g.year+1>=YEARS?'Finish: run the last year':'Run the year ▶'}</button></p></div>`;
+  }
+  function fmt(n){return n>=1000?Math.round(n).toLocaleString('en-US'):String(Math.round(n))}
+  function chart(){
+    const r=g.r,W=300,H=90,all=g.hist.concat([r.goal,r.start]),mx=Math.max(...all)*1.1,mn=Math.min(...g.hist,r.start)*.6;
+    const x=i=>8+i*(W-16)/YEARS,y=v=>H-6-(v-mn)/(mx-mn)*(H-14);
+    const pts=g.hist.map((v,i)=>x(i)+','+y(v)).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fffdf4;border-radius:12px;border:2px solid var(--line)" role="img" aria-label="Population over time">
+    <line x1="8" x2="${W-8}" y1="${y(r.goal)}" y2="${y(r.goal)}" stroke="#2f9e6a" stroke-dasharray="5 4"/><text x="10" y="${y(r.goal)-3}" font-size="9" fill="#2f9e6a">goal ${fmt(r.goal)}</text>
+    <polyline points="${pts}" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linejoin="round"/>${g.hist.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#d4621a"/>`).join('')}</svg>`;
+  }
+  function brief(r,sp){
+    host.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="width:110px;flex:none">${pic(sp,{perch:false})}</div><div><h3 style="margin:0">${esc(sp.n)}</h3>${stChip(sp)}<p class="hint" style="margin:4px 0 0">${esc(REG_BY[sp.reg].n)}</p></div></div>
+    <p><b>Starting population:</b> ${fmt(r.start)} ${r.unit}<br><b>Your goal:</b> reach <b>${fmt(r.goal)}</b> in ${YEARS} years.</p>
+    ${r.mast?`<div class="note vio">${esc(r.mastNote)}</div>`:''}
+    <h3>Threats</h3>${ACTS.map(a=>`<div style="padding:3px 0">${a.e} <b>${a.n}</b> <span class="hint">${sev(r.w[a.k])}</span><br><span class="hint">${esc(r.w[a.k]<.03?'Not a big problem here.':(r.why[a.k]||a.d))}</span></div>`).join('')}
+    <p class="hint">Tip: points work best when you focus on the biggest threats. Protection builds quickly but fades if you stop.</p>
+    <p><button class="btn good" data-a="rsBegin">Start the program</button> <button class="btn alt" data-a="rsMenu">Other species</button></p></div>`;
+  }
+  UI.rsBegin=()=>{g.phase='play';draw()};
+  UI.rsMenu=()=>menu();
+  UI.rsAl=(el,v)=>{
+    const [k,d]=v.split(':'),n=+d;
+    if(n>0&&used()>=POINTS)return;
+    if(n<0&&g.alloc[k]<=0)return;
+    g.alloc[k]+=n;draw();
+  };
+  UI.rsYear=()=>{
+    const r=g.r;
+    ACTS.forEach(a=>{g.cum[a.k]=g.cum[a.k]*.6+g.alloc[a.k]});
+    const Pn={};ACTS.forEach(a=>Pn[a.k]=P(g.cum[a.k]));
+    let mult={pred:1,hab:1,trap:1,nest:1,health:1},bonus=0,ev=null;
+    const roll=Math.random();
+    if(roll<.12){mult.hab=2;ev={t:'🔥 Bushfire!',x:Pn.hab>.55?'Your habitat protection kept the damage small.':'A fire damaged the habitat and nests.',bad:Pn.hab<=.55};if(Pn.hab>.55)mult.hab=1}
+    else if(roll<.24){mult.trap=2;ev={t:'🕵️ Poachers arrive!',x:Pn.trap>.55?'Your patrols scared them off.':'Poachers took advantage of the gaps.',bad:Pn.trap<=.55};if(Pn.trap>.55)mult.trap=1}
+    else if(roll<.36){mult.health=2.2;ev={t:'🦠 Disease outbreak!',x:Pn.health>.55?'Quick treatment stopped it spreading.':'Sickness spread through the flock.',bad:Pn.health<=.55};if(Pn.health>.55)mult.health=1}
+    else if(roll<.5){bonus=.08;ev={t:'🌧️ Good year!',x:'Plenty of food and good weather helped breeding.',bad:false}}
+    if(r.mast&&Math.random()<.34){bonus+=r.mast*(.35+.65*Pn.nest);ev={t:'🌳 Mast year!',x:'The trees fruited heavily and the birds bred.',bad:false}}
+    let loss=0;ACTS.forEach(a=>{loss+=r.w[a.k]*mult[a.k]*(1-Pn[a.k])});
+    const rate=r.base+bonus-loss,np=Math.max(0,g.pop*(1+rate));
+    g.pop=np;g.hist.push(np);g.year++;g.ev=ev||{t:'📅 A quiet year.',x:rate>=0?'The population grew slowly.':'The population shrank a little.',bad:rate<0};
+    g.alloc={pred:0,hab:0,trap:0,nest:0,health:0};
+    if(g.year>=YEARS||g.pop<=r.start*.15){g.phase='end'}
+    draw();window.scrollTo({top:0});
+  };
+  function end(r,sp){
+    const win=g.pop>=r.goal,ok=g.pop>=r.start,collapsed=g.pop<=r.start*.15;
+    const stars3=win?3:ok?2:collapsed?0:1;
+    const fe=stars3*8+(win?10:0),xp=6+stars3*8;
+    const prev=S.cnt.rescued[r.id]||0;
+    if(stars3>0)S.cnt.rescued[r.id]=Math.max(prev,stars3);
+    S.hi.rescue=doneCount(S.cnt.rescued);
+    if(win)S.cnt.rescueWins++;
+    reward(fe,xp);if(win)sfx.win();else sfx.bad();
+    learn('rs_'+r.id,'Rescue: '+r.real);
+    host.innerHTML=`<div class="card center"><div style="width:140px;margin:0 auto">${pic(sp,{perch:false})}</div>
+    <h2>${win?'🎉 Mission accomplished!':collapsed?'💔 The population collapsed':ok?'🙂 Stable, but short of the goal':'⚠️ The population fell'}</h2>
+    <p>Final: <b>${fmt(g.pop)}</b> ${r.unit.split(' ')[0]} (goal ${fmt(r.goal)}) ${stars3?stars(stars3):''}</p>${chart()}
+    <p>+${fe} 🪶 · +${xp} XP</p><div class="note"><b>What happened in real life:</b> ${esc(r.real)}</div>
+    <p class="hint">The numbers in this game are simplified.</p>
+    <div class="row c"><button class="btn" data-a="rsGo" data-v="${r.id}">Try again</button><button class="btn alt" data-a="rsMenu">Other species</button></div></div>`;
+  }
+  return {open,close,st:()=>g};
+})();
+
+/* ================= LAB ================= */
+let labTab='anat',cmpA=null,cmpB=null,anatOpen=null;
+const ANAT=[
+ {k:'beak',e:'👄',n:'Beak',x:160,y:90,t:'A parrot\'s upper beak is not fused to its skull, so it can move. That makes the beak a super-strong tool for cracking nuts, climbing like a third foot and holding food. The tip is packed with touch receptors, called the bill tip organ.'},
+ {k:'eye',e:'👁️',n:'Eyes',x:131,y:68,t:'Eyes on the sides of the head give a very wide view for spotting hawks. Parrots see in colour, including some ultraviolet light that humans cannot see. Eclectus parrots, for example, have UV patterns on their feathers that mates can see but predators may not.'},
+ {k:'brain',e:'🧠',n:'Brain',x:106,y:44,t:'Parrots are among the most intelligent birds. Alex the grey parrot learned over 100 words, and wild keas solve puzzles and use tools.'},
+ {k:'tongue',e:'👅',n:'Tongue',x:146,y:118,t:'A parrot\'s thick, muscular tongue helps it handle seeds and nuts. Lorikeets have a special brush-tipped tongue for nectar and pollen, and kākā have a bristly one for sap.'},
+ {k:'feet',e:'🦶',n:'Feet',x:98,y:203,t:'Parrots have zygodactyl feet: two toes face forward and two face backward. That gives a strong grip for climbing and for holding food like a hand.'},
+ {k:'wing',e:'🪽',n:'Wings',x:72,y:152,t:'Strong wing muscles power fast flight, and many parrots can cover long distances to find fruit and water. But the kākāpō has small wing muscles and cannot fly at all. It glides a short way and climbs trees.'},
+ {k:'feather',e:'🪶',n:'Feathers',x:106,y:122,t:'Cockatoos (and their relatives like cockatiels) make a fine powder that keeps feathers clean and waterproof instead of using preen oil. That is why they leave white dust on your hands.'},
+ {k:'tail',e:'🦚',n:'Tail',x:63,y:228,t:'Tails help parrots balance and steer. A cockatiel\'s tail is about half of its body length, and a scarlet macaw\'s is more than half of its 84 cm.'}
+];
+RENDER.lab=function(){
+  if(!S){go('start');return}
+  const el=$('#v-lab');
+  const tabs=[['anat','🦜 Anatomy'],['cmp','⚖️ Compare'],['size','📏 Size line-up']];
+  el.innerHTML=`<h2>🔬 Parrot Science Lab</h2><div class="seg">${tabs.map(t=>`<button class="btn alt sm" data-a="labTab" data-v="${t[0]}" aria-pressed="${labTab===t[0]}">${t[1]}</button>`).join('')}</div><div id="labBody"></div>`;
+  ({anat:labAnat,cmp:labCmp,size:labSize})[labTab]($('#labBody'));
+};
+UI.labTab=(el,v)=>{labTab=v;RENDER.lab()};
+function labAnat(el){
+  const sp=SP_BY.grey,seen=Object.keys(S.cnt.anat).length;
+  el.innerHTML=`<p class="hint">Tap the glowing dots to explore how a parrot is built. (${seen} of ${ANAT.length} explored)</p>
+  <div class="anat"><div style="position:relative;width:min(86%,380px);margin:0 auto">${parrotSVG(Object.assign({},sp.art),{label:'Parrot anatomy'})}
+  ${ANAT.map((a,i)=>`<button class="hot ${S.cnt.anat[a.k]?'seen':''}" style="left:${(a.x/240*100).toFixed(1)}%;top:${((a.y+26)/326*100).toFixed(1)}%" data-a="anatOpen" data-v="${a.k}" aria-label="${a.n}">${i+1}</button>`).join('')}</div></div>
+  <div id="anatInfo">${anatOpen?anatInfo(anatOpen):'<div class="card"><p>Pick a dot to learn about that body part.</p></div>'}</div>`;
+}
+function anatInfo(k){const a=ANAT.find(x=>x.k===k);return `<div class="card"><h3>${a.e} ${a.n}</h3><p>${esc(a.t)}</p></div>`}
+UI.anatOpen=(el,k)=>{
+  anatOpen=k;const first=!S.cnt.anat[k];S.cnt.anat[k]=1;
+  if(first){gain(2,3);sfx.coin();if(Object.keys(S.cnt.anat).length===ANAT.length){gain(12,15);toast('🔬 You explored the whole parrot! +12 🪶')}afterChange()}
+  const a=ANAT.find(x=>x.k===k);learn('an_'+k,a.n+': '+a.t.split('. ')[0]+'.');
+  RENDER.lab();
+};
+function labCmp(el){
+  const fs=foundSpecies();
+  if(fs.length<2){el.innerHTML='<div class="card"><p>Spot at least 2 parrots to compare them.</p></div>';return}
+  if(!cmpA||!S.found[cmpA])cmpA=fs[0].id;
+  if(!cmpB||!S.found[cmpB]||cmpB===cmpA)cmpB=fs.find(s=>s.id!==cmpA).id;
+  const a=SP_BY[cmpA],b=SP_BY[cmpB],mx=Math.max(a.len,b.len);
+  const opt=(sel)=>fs.map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${esc(s.n)}</option>`).join('');
+  const col=s=>`<div class="card center" style="margin:0"><div style="width:130px;margin:0 auto">${pic(s,{perch:false})}</div><b>${esc(s.n)}</b><br><span class="hint"><i>${esc(s.sci)}</i></span><div style="margin-top:6px">${stChip(s)}</div></div>`;
+  el.innerHTML=`<div class="row"><select class="sel" id="cmpA" data-change="a" aria-label="First parrot">${opt(cmpA)}</select><span>vs</span><select class="sel" id="cmpB" aria-label="Second parrot">${opt(cmpB)}</select></div>
+  <div class="vs" style="margin:10px 0">${col(a)}${col(b)}</div>
+  <div class="card"><h3>📏 Length</h3>
+   <div class="pbar"><span style="width:82px;font-size:13px">${esc(a.n.split(' ')[0])}</span><div class="bar"><i style="width:${a.len/mx*100}%;background:var(--orange)"></i></div><b>${a.len} cm</b></div>
+   <div class="pbar"><span style="width:82px;font-size:13px">${esc(b.n.split(' ')[0])}</span><div class="bar"><i style="width:${b.len/mx*100}%;background:var(--violet)"></i></div><b>${b.len} cm</b></div>
+   <p class="hint">The ${a.len>=b.len?esc(a.n):esc(b.n)} is ${Math.abs(a.len-b.len)} cm longer.</p></div>
+  <div class="card"><h3>🔍 Side by side</h3>${[['Lives',s=>REG_BY[s.reg].n],['Eats',s=>s.diet],['Lifespan',s=>s.life],['Habitat',s=>HAB[s.hab].n]].map(r=>`<p style="margin:6px 0"><b>${r[0]}:</b><br>${esc(a.n.split(' ')[0])}: ${esc(r[1](a))}<br>${esc(b.n.split(' ')[0])}: ${esc(r[1](b))}</p>`).join('')}</div>`;
+  $('#cmpA').onchange=e=>{cmpA=e.target.value;compared();RENDER.lab()};
+  $('#cmpB').onchange=e=>{cmpB=e.target.value;compared();RENDER.lab()};
+}
+function compared(){S.cnt.compare++;if(S.cnt.compare===5){gain(5,5)}afterChange()}
+function labSize(el){
+  const fs=foundSpecies().slice().sort((a,b)=>a.len-b.len);
+  if(!fs.length){el.innerHTML='<div class="card"><p>Spot some parrots to line them up by size.</p></div>';return}
+  el.innerHTML=`<p class="hint">Every parrot you have spotted, from smallest to biggest. Bars show length from head to tail tip. For comparison, a standard school ruler is 30 cm.</p>
+  <div class="card"><div class="sizeline">${fs.map(s=>`<div class="sl"><span style="width:54px;display:block">${pic(s,{perch:false})}</span><i style="height:${Math.round(s.len*1.5)}px"></i>${s.len} cm<br>${esc(s.n.split(' ')[0])}</div>`).join('')}</div></div>`;
+}
+
+/* ================= FIELD GUIDE ================= */
+let guideTab='sp',guideReg='all',guideAlt={};
+RENDER.guide=function(){
+  if(!S){go('start');return}
+  const el=$('#v-guide');
+  const nn=Object.keys(S.journal).length;
+  const tabs=`<div class="seg"><button class="btn alt sm" data-a="gTab" data-v="sp" aria-pressed="${guideTab==='sp'}">🦜 Species (${foundCount()}/${SPECIES.length})</button><button class="btn alt sm" data-a="gTab" data-v="notes" aria-pressed="${guideTab==='notes'}">📝 Field notes (${nn})</button></div>`;
+  let body='';
+  if(guideTab==='sp'){
+    const regs=[['all','All'],...REGIONS.map(r=>[r.id,r.e+' '+r.short])];
+    const list=SPECIES.filter(s=>guideReg==='all'||s.reg===guideReg);
+    body=`<div class="seg">${regs.map(r=>`<button class="btn alt sm" data-a="gReg" data-v="${r[0]}" aria-pressed="${guideReg===r[0]}">${r[1]}</button>`).join('')}</div>
+    <div class="spgrid">${list.map(s=>{const f=S.found[s.id];
+      return f?`<button class="spc ${f.x?'gold':''}" data-a="spOpen" data-v="${s.id}">${f.x?'<span class="badge2">🌟</span>':''}${pic(s,{perch:false})}<b>${esc(s.n)}</b><span class="hint">${esc(REG_BY[s.reg].short)}</span></button>`
+      :`<button class="spc locked" data-a="spLocked" data-v="${s.id}"><span class="sil">${pic(s,{sil:true,perch:false})}</span><b>???</b><span class="hint">${esc(REG_BY[s.reg].short)}</span></button>`}).join('')}</div>`;
+  }else{
+    const ids=Object.keys(S.journal);
+    body=ids.length?`<p class="hint">Everything you discover while playing is saved here.</p><div class="card"><ul class="facts">${ids.map(k=>`<li>${esc(S.journal[k])}</li>`).join('')}</ul></div>`:'<div class="card"><p>Your notebook is empty. Spot parrots, play games and take quizzes to fill it!</p></div>';
+  }
+  el.innerHTML=`<h2>📖 Field Guide</h2>${tabs}${body}`;
+};
+UI.gTab=(el,v)=>{guideTab=v;RENDER.guide()};
+UI.gReg=(el,v)=>{guideReg=v;RENDER.guide()};
+UI.spLocked=(el,id)=>{toast('🔭 Spot this parrot in the Expedition to unlock its page.')};
+UI.spOpen=(el,id)=>{
+  const s=SP_BY[id];if(!S.found[id]){UI.spLocked();return}
+  const f=S.found[id],alt=!!guideAlt[id];
+  const resc=R_BY[id];
+  openModal(`<h2 style="padding-right:40px">${esc(s.n)}</h2><p class="hint" style="margin-top:-4px"><i>${esc(s.sci)}</i> · ${stars(f.s)}${f.x?' 🌟 Expert':''}</p>
+  <div style="width:min(70%,260px);margin:0 auto">${pic(s,{alt,perch:true})}</div>
+  ${s.hasAlt?`<div class="row c"><button class="btn alt sm" data-a="spAlt" data-v="${id}" aria-pressed="${!alt}">${esc(s.baseLabel)}</button><button class="btn alt sm" data-a="spAlt" data-v="${id}" aria-pressed="${alt}">${esc(s.altLabel)}</button></div>`:''}
+  <div class="statrow"><div class="stat"><b>Lives</b>${esc(REG_BY[s.reg].n)}</div><div class="stat"><b>Habitat</b>${esc(HAB[s.hab].n)}</div><div class="stat"><b>Size</b>${esc(s.size)}</div><div class="stat"><b>Lifespan</b>${esc(s.life)}</div><div class="stat"><b>Eats</b>${esc(s.diet)}</div><div class="stat"><b>Status</b>${stChip(s)}${s.stNote?`<br><span class="hint">${esc(s.stNote)}</span>`:''}</div></div>
+  <h3>Cool facts</h3><ul class="facts">${s.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="note vio"><b>Adaptation:</b> ${esc(s.adapt)}</div>
+  <div class="row c" style="margin-top:8px">${!f.x?`<button class="btn" data-a="spExpert" data-v="${id}">🌟 Expert question</button>`:''}${resc?`<button class="btn alt" data-a="spRescue" data-v="${id}">🛟 Rescue mission</button>`:''}<button class="btn alt" data-a="closeModal">Close</button></div>`);
+};
+UI.spAlt=(el,id)=>{guideAlt[id]=!guideAlt[id];UI.spOpen(null,id)};
+UI.spExpert=(el,id)=>{
+  const s=SP_BY[id],q=s.q;
+  openModal(`<h2>🌟 Expert question: ${esc(s.n)}</h2><p>${esc(q.q)}</p>${shuffle(q.a).map(o=>`<button class="opt" data-a="spExAns" data-v="${esc(id)}|${esc(o)}">${esc(o)}</button>`).join('')}`);
+};
+UI.spExAns=(el,v)=>{
+  const i=v.indexOf('|'),id=v.slice(0,i),ans=v.slice(i+1),s=SP_BY[id],ok=ans===s.q.a[0];
+  if(ok&&!S.found[id].x){S.found[id].x=true;gain(6,8);sfx.win();afterChange()}else if(!ok)sfx.bad();
+  openModal(`<h2>${ok?'🌟 Correct!':'Not quite'}</h2><p>${ok?'You earned the expert star and 6 🪶.':'The answer is "'+esc(s.q.a[0])+'".'}</p><p>${esc(s.q.x)}</p><p class="center"><button class="btn" data-a="spBack" data-v="${id}">Back to ${esc(s.n)}</button></p>`);
+};
+UI.spBack=(el,id)=>{closeModal();refresh();UI.spOpen(null,id)};
+UI.spRescue=(el,id)=>{closeModal();go('games');UI.playgame(null,'rescue');setTimeout(()=>{if(gameCur==='rescue')UI.rsGo(null,id)},0)};
+
+/* ================= QUIZZES ================= */
+let quizMode='menu',qz=null,my=null;
+const SPQ=SPECIES.map(s=>({c:s.n,l:2,q:s.q.q,a:s.q.a,x:s.q.x}));
+const QALL=BANK.concat(SPQ);
+RENDER.quiz=function(){
+  if(!S){go('start');return}
+  const el=$('#v-quiz');
+  if(quizMode==='pro'&&qz)return renderPro(el);
+  if(quizMode==='myth'&&my)return renderMyth(el);
+  el.innerHTML=`<h2>🧠 Quizzes</h2>
+  <div class="card"><h3>🎓 Parrot Professor</h3><p>10 questions from ${QALL.length} about parrot basics, brains, adaptations, geography and conservation. Pick a level.</p>
+   <button class="opt" data-a="qzStart" data-v="1">🥚 Warm-up <span class="hint">· easy questions</span></button>
+   <button class="opt" data-a="qzStart" data-v="2">🪶 Challenge <span class="hint">· a mix, including species facts</span></button>
+   <button class="opt" data-a="qzStart" data-v="3">🎓 Professor <span class="hint">· tough questions</span></button>
+   <p class="hint">Best score: ${S.hi.quiz} / 10</p></div>
+  <div class="card"><h3>🕵️ Fact or Myth?</h3><p>Is the statement true or a myth? 8 statements per round.</p>
+   <button class="btn good" data-a="myStart">Start</button><p class="hint">Best score: ${S.hi.myth} / 8</p></div>`;
+};
+UI.qzStart=(el,m)=>{
+  m=+m;
+  const pool=QALL.filter(q=>m===1?q.l===1:m===2?q.l<=2:q.l>=2);
+  qz={mode:m,qs:shuffle(pool).slice(0,10).map(q=>Object.assign({},q,{opts:shuffle(q.a)})),i:0,score:0,ans:null};quizMode='pro';RENDER.quiz();window.scrollTo({top:0});
+};
+function renderPro(el){
+  if(qz.i>=qz.qs.length){
+    const n=qz.qs.length,s=qz.score,fe=s*2+(s===n?10:0),xp=s*3;
+    return el.innerHTML=`<div class="card center"><div style="font-size:54px">${s===n?'🏆':s>=7?'⭐':'🪶'}</div><h2>${s} / ${n}</h2><p>${s===n?'Perfect! You are a true Parrot Professor.':s>=7?'Great job!':'Good effort! Look in the Field Guide and try again.'}</p>
+    <p>+${fe} 🪶 · +${xp} XP</p><div class="row c"><button class="btn" data-a="qzStart" data-v="${qz.mode}">Play again</button><button class="btn alt" data-a="qzMenu">Menu</button></div></div>`;
+  }
+  const q=qz.qs[qz.i];
+  el.innerHTML=`<div class="card"><div class="qbar"><i style="width:${qz.i/qz.qs.length*100}%"></i></div>
+  <p class="hint">${esc(q.c)} · Question ${qz.i+1} of ${qz.qs.length} · Score ${qz.score}</p><h3 style="color:var(--ink)">${esc(q.q)}</h3>
+  ${q.opts.map(o=>`<button class="opt ${qz.ans!==null?(o===q.a[0]?'right':o===qz.ans?'wrong':''):''}" data-a="qzAns" data-v="${esc(o)}" ${qz.ans!==null?'disabled':''}>${esc(o)}</button>`).join('')}
+  ${qz.ans!==null?`<div class="note ${qz.ans===q.a[0]?'':'warn'}"><b>${qz.ans===q.a[0]?'Correct!':'Not quite.'}</b> ${esc(q.x)}</div><div class="center"><button class="btn" data-a="qzNext">${qz.i+1>=qz.qs.length?'See my score':'Next ▶'}</button></div>`:''}</div>`;
+}
+UI.qzAns=(el,v)=>{
+  if(!qz||qz.ans!==null)return;
+  const q=qz.qs[qz.i];qz.ans=v;
+  if(v===q.a[0]){qz.score++;sfx.good()}else sfx.bad();
+  learn('q_'+q.q.slice(0,40),q.x);
+  RENDER.quiz();
+};
+UI.qzNext=()=>{
+  qz.i++;qz.ans=null;
+  if(qz.i>=qz.qs.length){
+    const s=qz.score,n=qz.qs.length,fe=s*2+(s===n?10:0);
+    if(s>S.hi.quiz)S.hi.quiz=s;
+    if(qz.mode>=2&&s>=9)S.cnt.quizPro++;
+    gain(fe,s*3);sfx.win();afterChange();
+  }
+  RENDER.quiz();window.scrollTo({top:0});
+};
+UI.qzMenu=()=>{quizMode='menu';qz=null;my=null;RENDER.quiz()};
+
+UI.myStart=()=>{my={qs:shuffle(MYTHS).slice(0,8),i:0,score:0,ans:null};quizMode='myth';RENDER.quiz();window.scrollTo({top:0})};
+function renderMyth(el){
+  if(my.i>=my.qs.length){
+    const s=my.score,fe=s*2,xp=s*2;
+    return el.innerHTML=`<div class="card center"><div style="font-size:54px">${s>=7?'🕵️':'🔍'}</div><h2>${s} / ${my.qs.length}</h2><p>${s>=7?'Myth buster!':'Good sleuthing. Check the Field Guide to learn more.'}</p><p>+${fe} 🪶 · +${xp} XP</p>
+    <div class="row c"><button class="btn" data-a="myStart">Play again</button><button class="btn alt" data-a="qzMenu">Menu</button></div></div>`;
+  }
+  const q=my.qs[my.i];
+  el.innerHTML=`<div class="card"><div class="qbar"><i style="width:${my.i/my.qs.length*100}%"></i></div><p class="hint">Statement ${my.i+1} of ${my.qs.length} · Score ${my.score}</p>
+  <h3 style="color:var(--ink);font-size:21px">“${esc(q.t)}”</h3>
+  <div class="opts2"><button class="opt ${my.ans!==null?(q.a===true?'right':my.ans===true?'wrong':''):''}" data-a="myAns" data-v="1" ${my.ans!==null?'disabled':''}>✅ Fact</button><button class="opt ${my.ans!==null?(q.a===false?'right':my.ans===false?'wrong':''):''}" data-a="myAns" data-v="0" ${my.ans!==null?'disabled':''}>🚫 Myth</button></div>
+  ${my.ans!==null?`<div class="note ${my.ans===q.a?'':'warn'}"><b>${q.a?'It is true!':'That is a myth.'}</b> ${esc(q.x)}</div><div class="center"><button class="btn" data-a="myNext">${my.i+1>=my.qs.length?'See my score':'Next ▶'}</button></div>`:''}</div>`;
+}
+UI.myAns=(el,v)=>{
+  if(!my||my.ans!==null)return;
+  const q=my.qs[my.i],a=v==='1';my.ans=a;
+  if(a===q.a){my.score++;sfx.good()}else sfx.bad();
+  learn('m_'+my.qs[my.i].t.slice(0,30),q.x);
+  RENDER.quiz();
+};
+UI.myNext=()=>{
+  my.i++;my.ans=null;
+  if(my.i>=my.qs.length){
+    const s=my.score;if(s>S.hi.myth)S.hi.myth=s;
+    S.cnt.mythBest=Math.max(S.cnt.mythBest,s);
+    gain(s*2,s*2);sfx.win();afterChange();
+  }
+  RENDER.quiz();window.scrollTo({top:0});
+};
+
+/* ================= BADGES ================= */
+const nStamps=()=>Object.values(S.reg).filter(v=>v>=1).length;
+const nGold=()=>Object.values(S.reg).filter(v=>v===2).length;
+const nExpert=()=>Object.values(S.found).filter(f=>f.x).length;
+const ACH=[
+ {id:'first',e:'🔭',t:'First Sighting',d:'Spot your first parrot',ok:()=>foundCount()>=1},
+ {id:'f5',e:'🦜',t:'Bird Watcher',d:'Spot 5 parrots',ok:()=>foundCount()>=5},
+ {id:'f10',e:'📸',t:'Seasoned Spotter',d:'Spot 10 parrots',ok:()=>foundCount()>=10},
+ {id:'f20',e:'🧭',t:'Globe Trotter',d:'Spot 20 parrots',ok:()=>foundCount()>=20},
+ {id:'f30',e:'🌍',t:'World Class Birder',d:'Spot all 30 parrots',ok:()=>foundCount()>=SPECIES.length},
+ {id:'p3',e:'⭐',t:'Sharp Eyes',d:'Get 3 stars on 3 different spots',ok:()=>S.cnt.perfect>=3},
+ {id:'p10',e:'🌟',t:'Eagle Eyes',d:'Get 3 stars on 10 spots',ok:()=>S.cnt.perfect>=10},
+ {id:'x5',e:'🎖️',t:'Expert',d:'Earn 5 expert stars',ok:()=>nExpert()>=5},
+ {id:'x20',e:'🏅',t:'Species Scholar',d:'Earn 20 expert stars',ok:()=>nExpert()>=20},
+ {id:'st1',e:'🛂',t:'Passport Stamp',d:'Complete a region',ok:()=>nStamps()>=1},
+ {id:'st5',e:'📘',t:'Full Passport',d:'Complete all 5 regions',ok:()=>nStamps()>=5},
+ {id:'g1',e:'🥇',t:'Gold Report',d:'Earn a gold region stamp',ok:()=>nGold()>=1},
+ {id:'g5',e:'🏆',t:'Gold Passport',d:'Earn all 5 gold stamps',ok:()=>nGold()>=5},
+ {id:'fl',e:'🪽',t:'Long Hauler',d:'Fly 1,000 m in Flyway Run',ok:()=>S.cnt.flightBest>=1000},
+ {id:'mm',e:'🧭',t:'Map Master',d:'Score 150 in Map Master',ok:()=>S.hi.mapmaster>=150},
+ {id:'mt',e:'🃏',t:'Memory Bird',d:'Finish Feather Match level 3',ok:()=>S.hi.match>=3},
+ {id:'sd',e:'⚖️',t:'Sharp Judge',d:'Reach a streak of 8 in Showdown',ok:()=>S.hi.showdown>=8},
+ {id:'ds',e:'🛠️',t:'Evolution Designer',d:'Finish all 8 Design-a-Parrot challenges',ok:()=>doneCount(S.cnt.designDone)>=SCENARIOS.length},
+ {id:'ds3',e:'🧬',t:'Perfect Design',d:'Get 3 of 3 in a design challenge',ok:()=>Object.values(S.cnt.designDone).some(v=>v===3)},
+ {id:'rs1',e:'🛟',t:'Rescuer',d:'Complete a rescue mission',ok:()=>doneCount(S.cnt.rescued)>=1},
+ {id:'rs3',e:'💚',t:'Conservation Hero',d:'Reach the goal in 3 rescue missions',ok:()=>S.cnt.rescueWins>=3},
+ {id:'rs7',e:'🦸',t:'Guardian of Parrots',d:'Rescue all 7 species',ok:()=>doneCount(S.cnt.rescued)>=RESCUES.length},
+ {id:'qz',e:'🎓',t:'Quiz Whiz',d:'Score 9+ on a Challenge or Professor quiz',ok:()=>S.cnt.quizPro>=1},
+ {id:'my',e:'🕵️',t:'Myth Buster',d:'Score 7+ in Fact or Myth',ok:()=>S.cnt.mythBest>=7},
+ {id:'an',e:'🔬',t:'Anatomist',d:'Explore all 8 body parts in the lab',ok:()=>Object.keys(S.cnt.anat).length>=ANAT.length},
+ {id:'cmp',e:'⚖️',t:'Comparer',d:'Compare parrots 5 times in the lab',ok:()=>S.cnt.compare>=5},
+ {id:'jr',e:'📓',t:'Field Journalist',d:'Collect 40 field notes',ok:()=>Object.keys(S.journal).length>=40},
+ {id:'lost',e:'🕯️',t:'Remember the Lost',d:'Spot the extinct Carolina parakeet',ok:()=>!!S.found.carolina},
+ {id:'prof',e:'🎓',t:'Parrot Professor',d:'Reach the top rank',ok:()=>rankIdx()>=RANKS.length-1}
+];
+function checkAch(){
+  if(!S)return;
+  ACH.forEach(a=>{
+    if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=Date.now();toast(`${a.e} Badge earned: ${a.t}!`,3200);gain(5,5)}
+  });
+}
+
+/* ================= ME ================= */
+RENDER.me=function(){
+  if(!S){go('start');return}
+  const el=$('#v-me'),ri=rankIdx(),r=RANKS[ri],nx=RANKS[ri+1];
+  const pct=nx?Math.round((S.xp-r.x)/(nx.x-r.x)*100):100;
+  el.innerHTML=`<h2>🏅 ${esc(S.name)}'s Passport</h2>
+  <div class="card center"><div style="font-size:54px">${r.e}</div><h2>${r.n}</h2><div class="bar big"><i style="width:${pct}%;background:var(--orange)"></i></div>
+  <p class="hint">${S.xp} XP${nx?` · next rank: ${nx.n} at ${nx.x} XP`:' · top rank reached!'}</p>
+  <div class="row c"><span class="chip">🪶 ${S.feathers}</span><span class="chip">🦜 ${foundCount()}/${SPECIES.length}</span><span class="chip">🌟 ${nExpert()} expert</span><span class="chip">📖 ${Object.keys(S.journal).length} notes</span></div></div>
+  <h3>🛂 Passport stamps</h3><div class="stamps">${REGIONS.map(g=>{const v=S.reg[g.id]||0;return `<div class="stamp ${v?'on':''} ${v===2?'gold':''}"><span class="se">${v===2?'🥇':g.e}</span>${esc(g.short)}<br>${v===2?'GOLD':v?'Complete':spOf(g.id).filter(s=>S.found[s.id]).length+'/'+spOf(g.id).length}</div>`}).join('')}</div>
+  <h3>Badges (${Object.keys(S.ach).length}/${ACH.length})</h3>
+  <div class="badges">${ACH.map(a=>`<div class="badge ${S.ach[a.id]?'on':''}"><span class="ic">${a.e}</span><b>${a.t}</b><br><span class="hint">${a.d}</span></div>`).join('')}</div>
+  <div class="card"><h3>⚙️ Settings</h3><div class="row"><button class="btn alt sm" data-a="mute">${S.muted?'🔇 Sound is off':'🔊 Sound is on'}</button><button class="btn alt sm" data-a="resetAsk">♻️ Start over</button></div></div>
+  <div class="card"><h3>📚 Where the facts come from</h3><p class="hint">Facts in this game were checked against these sources:</p>
+  <ul class="facts hint"><li><a href="https://en.wikipedia.org/wiki/Parrot" target="_blank" rel="noopener">Parrot (Wikipedia)</a>, plus the Wikipedia pages for each species</li><li><a href="https://www.birdlife.org/news/2025/03/11/everything-you-need-to-know-about-parrots/" target="_blank" rel="noopener">Everything you need to know about parrots (BirdLife)</a></li><li><a href="https://lafeber.com/vet/basic-information-sheet-for-the-cockatiel/" target="_blank" rel="noopener">Basic Information Sheet: Cockatiel (LafeberVet)</a></li><li><a href="https://birdnote.org/podcasts/birdnote-daily/hanging-parrots" target="_blank" rel="noopener">Hanging-Parrots (BirdNote)</a></li></ul>
+  <p class="hint">Numbers such as populations change over time, so check the latest conservation reports. Rescue Mission is a simplified game, not a real forecast.</p></div>`;
+};
+UI.mute=()=>{S.muted=!S.muted;save();RENDER.me()};
+UI.resetAsk=()=>openModal(`<h2>♻️ Start over?</h2><p>This erases your progress, badges and notes. This cannot be undone.</p><div class="row c"><button class="btn bad" data-a="resetYes">Yes, erase everything</button><button class="btn alt" data-a="closeModal">Keep playing</button></div>`);
+UI.resetYes=()=>{closeModal();store.set(SAVE,null);S=null;mapSel=enc=rep=null;qz=my=null;quizMode='menu';updateHudBlank();go('start')};
+function updateHudBlank(){$('#hudF').textContent='🪶 0';$('#hudR').textContent='🥚 Backyard Birder'}
+
+/* ================= BOOT ================= */
+fixState();
+if(S){updateHud();go('map')}else{go('start')}
+
+})();
+</script>
+</body>
+</html>
